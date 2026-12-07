@@ -1,6 +1,6 @@
 {
   "name": "3d-studiya",
-  "version": "0.0.72",
+  "version": "0.0.86",
   "private": true,
   "description": "Brauzerda ishlaydigan 3D ko'rish, tahrirlash va konvertatsiya studiyasi",
   "scripts": {

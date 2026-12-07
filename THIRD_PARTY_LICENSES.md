@@ -1,7 +1,7 @@
 # Uchinchi tomon komponentlari (vendor/)
 | Komponent | Litsenziya |
 |---|---|
-| three.js (+ examples loaders/exporters) | MIT — © Three.js Authors |
+| three.js (+ examples loaders/exporters; RoomEnvironment muhiti js/uzview-gfx.js ga qo’lda ko’chirilgan) | MIT — © Three.js Authors |
 | fflate | MIT |
 | chevrotain | Apache-2.0 |
 | mmd-parser | MIT |

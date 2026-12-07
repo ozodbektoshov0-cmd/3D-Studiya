@@ -2,6 +2,90 @@
 
 Brauzerda ishlaydigan 3D ko’rish, tahrirlash va konvertatsiya sayti. Server kerak emas.
 
+## v0.0.86 — takroriy tugmalar olib tashlandi, DFF eksportida rang va BinMesh tuzatildi
+1. **Takroriy boshqaruvlar olib tashlandi — har bir vazifa faqat bitta joyda.**
+   - Yuqori paneldagi **Old / O’ng / Yuqori** tugmalari olib tashlandi: ko’rish oynasi pastidagi dockda Old / Orqa / Chap / O’ng / Yuqori / Pastdan bor. **Numpad 1 / 3 / 7** ham shu dock ko’rinishlarini (modelning old / o’ng / yuqori tomoni) ochadi.
+   - Gizmo yonidagi **Perspektiva / Ortho** tugmasi olib tashlandi (yuqoridagi “Ortho” bilan bir xil edi).
+   - **“Edit (Tab)”** tugmasi yashirildi: Edit rejimi “Obyekt rejimi” ro’yxati va `Tab` orqali (ikkalasi bir xil edi). Element DOM da qoladi — boshqa modullar holatini shundan o’qiydi.
+   - Pastki qatordagi **“N ta mesh · M uchburchak”** va Outliner sarlavhasidagi **son** olib tashlandi — o’sha sonlar chap tomondagi holat yorliqlarida (Obyektlar, Uchlar, Uchburchak). Tor ekranda (telefon tik) ham uchala yorliq ko’rinadi.
+   - **“Model ochilmagan”** uch joyda edi (sahna yorlig’i, pastki qator, yo’riqnoma) — faqat ko’rish oynasidagi yo’riqnomada qoldi. Sahna yorlig’i (model nomi + “Yoritish · Studiya”) endi faqat model ochiq bo’lganda ko’rinadi; avval u logotipdagi “3D Studiya” ni takrorlardi.
+   - Menyularda bir xil bandlar: “Hammasini ko’rsatish”, “Yakkalash (faqat tanlangan)” (= “Faqat tanlanganni ko’rsatish”), “Normalni teskari (flip)” (= “Normallarni teskari qilish”), GTA menyusidagi ikkinchi “Sifatli qilish: LOW 3D → HQ…”, “Avto aylanish” (= pastdagi “360° Aylanish”; uning tezligi endi Sozlamalardagi “Avto aylanish tezligi” bilan o’zgaradi) va “O’lchash” (chap asboblar panelida bor; menyudagi nusxasi yashirin, panel uni bosadi).
+   - **Ko’rinish yorlig’i** (“Old · Perspektiva” …) dockdagi ko’rinishlarga mos: modelning old / orqa / o’ng / chap tomoni (≈8° aniqlik), tepa va past. Avval u dunyo o’qlariga aniq mos kelgandagina “Old” deyardi, dockdagi “Old” esa biroz balandroqdan qaragani uchun doim “Erkin” chiqardi.
+2. **DFF eksporti: material rangi.** three r147 da `Color.getHex()` kasrni yaxlitlamay kesadi (oq 255 → 254). Rang boshqaruvi yoqilganda (sRGB ↔ chiziqli) har bir `getHex()` → `setHex()` aylanishida (bekor qilish, Teksturalar panelidan qaytarish, rang tanlagich) u yana pasayib, oq `253,253,253` bo’lib qolardi va asl rang (masalan `0,145,254`) eksportda yo’qolardi. Endi `getHex` yaxlitlaydi (`js/uzview-data.js`), eksport esa o’zgarmagan materialning **asl rangini aynan tiklaydi** (`js/dff-write.js`, `rwMatCol`); foydalanuvchi o’zgartirgan rang esa sRGB ko’rinishida yoziladi.
+3. **DFF eksporti: BinMesh.** Asl DFF da BinMesh bo’lgan geometriyada u ixcham rejimda ham saqlanadi (`js/dff-read.js` belgilaydi, `js/dff-write.js` yozadi); yangi/qo’shilgan meshlarda avvalgidek yozilmaydi (fayl ≈30% kichik). Sozlamalardagi “DFF: ixcham yozish” izohi shunga moslandi. Eskirgan vositalar hamma joyda BinMesh talab qilsa, ixcham rejimni o’chiring.
+4. **Eslatma (eksport farqi).** *Attach (birlashtirish)* ikkinchi meshni birinchisiga qo’shib, uning freymini olib tashlaydi — eksportdagi “Cube yo’q” farq shundan. Aynan bir xil material (tekstura + rang + kengaytma) bir geometriya ichida bittaga birlashtiriladi. TXD: “Maksimal tekstura” (standart 1024) asl tekstura o’lchamidan (masalan 1280) kichik bo’lsa tekstura qayta kodlanadi; o’lchamga teng yoki katta bo’lsa asl TXD **baytma-bayt** saqlanadi.
+5. **Testlar** (`node tools/test.js`): getHex yaxlitlashi va oqning takroriy aylanishi, `rwMatCol` (asl rang tiklanishi, rang tanlagich, tekstursiz oq), BinMesh saqlanishi; interfeysda takror yo’qligi (id lar noyob, `#vh` da ko’rinish tugmalari yo’q, menyularda bir xil yozuv yo’q, olib tashlangan elementlarga havola yo’q); ko’rinish yorlig’i 4 yo’nalish × 7 poza uchun.
+
+## v0.0.85 — namunaviy avtomobil olib tashlandi, old tomon aniqlanadi, yoritish rejimlari ko’rinadi
+1. **Namunaviy avtomobil butunlay olib tashlandi.** Sayt ochilganda sahna bo’sh: faqat studiya (pol, halqa, tuman, yoritish). Avtomobil outlinerda ko’rinmas va o’chirib bo’lmas edi; endi uning kodi (`uzview-car.js`), katalogi, qism gizmosi, “Sahna avtomobili / Avtomobil modeli / Kuzov rangi” sozlamalari va eshik-kapot-bagaj-faralar-g’ildirak tugmalari yo’q. Eski saqlangan sahna-avtomobil sozlamasi (`3dstudiya.uzview.v1`) ham brauzerdan tozalanadi.
+2. **Old tomon avtomatik aniqlanadi** (`js/uzview-front.js`). Import qilingan avtomobil endi “180° burilgandek” (orqasi bilan) ko’rinmaydi: boshlang’ich ko’rinish (“Sig’dirish”, F, import) va pastki paneldagi Old / Orqa / Chap / O’ng / Yuqori / Pastdan / Boshlang’ich pozalari modelning haqiqiy old tomoniga qarab qo’yiladi. Tartib: 1) “Mashina” panelidagi qo’lda tanlov (“Old tomon”), 2) nomlar — kapot/bagaj, faralar/stoplar, g’ildiraklar (lf/rf/lb/rb, FL/FR/RL/RR), bamperlar, shlangi, 3) geometriya (tom va kabina orqaga siljigan, orqa uchi balandroq), 4) standart −Z (GTA/DFF importi shunday qo’yadi). **Model aylantirilmaydi** — eksport o’sha-o’sha qoladi, faqat kamera moslanadi. Noto’g’ri aniqlansa, pastki paneldagi **“Old tomon”** tugmasi 180° almashtiradi (faqat joriy model uchun).
+3. **Yoritish rejimlari endi ko’zga ko’rinadi.** Avval rejim faqat orqa fon va chiroqlarni o’zgartirardi, model va pol esa deyarli o’zgarmas muhit akslari (IBL) bilan yoritilgani uchun “ishlamayapti” bo’lib ko’rinardi. Endi har bir rejimning o’z muhit yorqinligi bor (Studiya = 1 — avvalgidek; Tungi 0.2, Kechki 0.5, Qattiq 0.35; Kunduzgi 1.25, Quyoshli 1.4 …) va “Akslar kuchi” unga ko’paytiriladi. Telefonda yotiq ekranda Sozlamalar oynasi o’ng tomonga yopishadi — sahna chapda ochiq qoladi va o’zgarish darhol ko’rinadi. Yorug’ fonda sahna yorlig’i o’qiladigan bo’ldi.
+4. **Tuzatish**: tahrirlashda `Esc`/bosish endi sahna-avtomobil qismlarini tanlashga urinmaydi (bunday qismlar yo’q).
+
+## v0.0.84 — 3D ko’rinish uz-car-studio dagidek
+3D ko’rinish (viewport) **uz-car-studio** loyihasidan ko’chirildi va asl ko’rinishi saqlandi: studiya sahnasi (studiya poli, to’r teksturasi, oq-sariq halqa, tuman), RoomEnvironment muhit xaritasi, ACES tone mapping (ekspozitsiya 1.1), 8 ta yoritish muhiti (Studiya, Kunduzgi, Kechki, Tungi, Quyoshli, Bulutli, Yumshoq, Qattiq), yumshoq soya, kontakt soya, kamera (FOV 42°, aylanish chegaralari), 7 ta tayyor kamera ko’rinishi, pastki boshqaruv paneli (“Yashirish/Panellar”, eshik/kapot/bagaj/faralar/g’ildirak/360° aylanish, “Rasmga olish”), avtomobil nomi yorlig’i, qismlarni bosib tanlash va gizmo, WebGL kontekst yo’qolsa qoplama.
+1. **Sahna bo’sh bo’lsa** — namunaviy avtomobil (uz-car-studio dagi 15 ta modeldan biri) ko’rsatiladi; **model ochilsa** u o’zi yashirinadi, pol, halqa, tuman va soya model o’lchamiga moslanadi. Avtomobil turi, rangi, pol, to’r va aks kuchi — Sozlamalar → “Studiya sahnasi”.
+2. **Kod**: `js/uzview-data.js` (ma’lumotlar), `uzview-gfx.js` (yoritish, muhit, pol), `uzview-car.js` (avtomobil quruvchi), `uzview.js` (sahna: kamera, rejimlar, soya, suratga olish), `uzview-ui.js` (pastki panel, yorliq, tovush), `css/uzview.css`.
+3. **Three.js r147 moslashuvi**: uz-car-studio three r187 da yozilgan; bu loyiha r147 da qoladi, shuning uchun ranglar (sRGB), yorug’lik kuchi (π ga bo’lingan), `scene.environmentIntensity` va RoomEnvironment qo’lda moslandi (RoomEnvironment — three.js, MIT, qo’lda ko’chirilgan; THIRD_PARTY_LICENSES.md).
+4. **Yangi standartlar**: ACES tone mapping, ekspozitsiya 1.1, FOV 42°, soya yoqilgan. Eski saqlangan yoritish/FOV/tone sozlamalari bir marta yangilanadi (Sozlamalar → “Yoritish va ko’rinish” dan qaytarish mumkin).
+5. **Klavishlar**: H — panellarni yashirish/ko’rsatish, Esc — tanlovni bekor qilish. O’yin rejimida studiya yashiriladi.
+6. **Tuman**: kamera manbadagi eng uzoq masofadan (18·o’lcham) uzoqlashganda yoki Ortho rejimida tuman zichligi masofaga qarab kamayadi — model tumanga botib ketmaydi.
+7. **Tik ekran (telefon)**: kenglik/balandlik < 1.2 bo’lsa boshlang’ich kamera, kamera pozalari va “Sig’dirish” modelni eniga sig’dirish uchun avtomatik uzoqroq turadi (keng ekranda o’zgarmaydi).
+8. **O’yin**: o’yin rejimida kameraning yaqin/uzoq kesish oralig’i qat’iy (0.25 … 3000). Avval (v0.0.83) u model markazining eski o’rniga bog’liq edi — mashina uzoqlashganda yo’l va mashinaning o’zi kesilib ketishi mumkin edi.
+
+## v0.0.83 — PS2 DFF (statik modellar)
+PS2 native DFF (GTA PS2) statik geometriyasi ochiladi: vertex havzasi (pozitsiya, UV, normal) va BinMesh tristrip ro’yxatidan uchburchaklar tiklanadi. Skinli (ped) PS2 va 2-chi UV to’plami hozircha o’qilmaydi. UV masshtabi (1/512) namunadan taxmin qilingan.
+
+## v0.0.82 — kesilgan DFF
+Kesilgan (to’liq yuklanmagan) PC DFF endi xato bermasdan ochiladi: o’qilgan geometriyalar ko’rsatiladi, yo’qolgani haqida xabar chiqadi. PS2 native DFF hamon qo’llanmaydi.
+
+## v0.0.81 — Asl GTA SA DFF/TXD (cheetah, infernus, male01) import → export
+1. **DFF**: kadr tartibi, nomlari, ierarxiyasi, bayroqlari, HAnim, atomic “right to render” kengaytmasi, material rang/sirt xossalari asl holicha saqlanadi. Skinli ped (male01): skin (suyak indekslari, og’irliklar, teskari matritsalar) qayta yoziladi.
+2. **TXD**: o’zgartirilmagan teksturalar asl DXT/mip baytlari bilan nusxalanadi (yo’qotishsiz, qurilma ID saqlanadi); faqat tahrirlanganlari qayta kodlanadi.
+
+## v0.0.80 — katta RPF / YFT / YTD
+1. **16 MB dan katta resurslar** (RPF ichidagi katta YFT/YTD) endi ochiladi — avval “Juda katta resurs qo’llanmaydi” xatosi chiqardi. Haqiqiy o’lcham/boshlanish nomzodlar orasidan deflate oqimini tekshirib topiladi; ro’yxatda o’lchami “≥16 MB” deb ko’rsatiladi.
+2. **Siqilgan ma’lumotni ochish** katta fayllarda xotirani kam oladi: 4 MB bo’laklab (fflate oqimi), oxiridagi ortiqcha baytlarga chidamli. RPF o’zi hech qachon to’liq xotiraga olinmaydi (faqat kerakli bo’laklar o’qiladi).
+
+## v0.0.79 — DFF hajmi
+DFF eksport ixcham: prelit rang va BinMesh yozilmaydi (cadrona: 12.2 MB → ~8.5 MB, asl 8.5 MB). Sozlamalar → Fayllar → “DFF: ixcham yozish” bilan o’chirish mumkin.
+
+## v0.0.78 — GTA SA: avto tayyorlash
+**GTA menyusi → “GTA SA: avto tayyorlash”.** Faqat aniq tanilgan qismlarga tegiladi, qolgani hisobotda (“aniqlanmadi”) ko’rsatiladi. Bekor qilish (Ctrl+Z) bitta qadamda hammasini qaytaradi.
+1. **Tashqi kuzov** → yashil belgi (60,255,0) — o’yinda mashina rangi shunga tushadi. Material nomi (paint/body/kuzov…) yoki kuzov qismi (door/hood/boot/fender…) bitta materialli bo’lsa. Salon, shisha, chiroq, shina, xrom, plastik va h.k. tegilmaydi.
+2. **Oynalar** → shaffof (alfa 128).
+3. **Chiroqlar** → SA belgilari: old chap 255,175,0 · old o’ng 0,255,200 · orqa chap 185,255,0 · orqa o’ng 255,60,0. Material ikki tomonda bo’lsa, uchburchaklar chap/o’ngga bo’linadi. `headlights`/`taillights` dummylari ham yaratiladi.
+4. **Eshik, kapot, bagaj** → `<nom>_dummy` (sharnir, old/orqa chetida) + `<nom>_ok`: o’yinda ochiladi. Allaqachon to’g’ri bo’lsa (masalan cadrona) tegilmaydi.
+Chap/o’ng ishonchli manbadan olinadi (kapot↔bagaj, old↔orqa chiroq yoki DFF yo’nalishi); bo’lmasa o’tkazib yuboriladi. **“Tanlanganni kuzov (yashil) qilish”** — nomi noaniq modellarda kuzov meshlarini o’zingiz tanlab bo’yash.
+
+## v0.0.77 — takroriy freym nomlari
+1. Takroriy freym nomlari (masalan 6 ta `wheel`) noyob qilinadi: birinchisi asl nomda, qolganlari `wheel_2…` — Zmodeler “A name is repeated multiple times” xatosi chiqmaydi. Ierarxiya saqlanadi.
+
+## v0.0.76 — DFF/TXD eksport tuzatishlari (cadrona testi)
+1. **Ierarxiya va ildiz.** DFF dan ochilgan freymlar eksportda o’z ota-bola ierarxiyasi, ildizi (masalan `cadrona`) va asl nomlari (6 ta `wheel` va h.k.) bilan yoziladi. Avval hamma freym birinchi freymga (`boot_ok`) yopishib, g’ildirak/eshik dummylari ierarxiyasi buzilardi.
+2. **Material ranglari.** DFF dagi asl RGBA (chiroq belgilari 255,175,0 / 185,255,0, 204 kulrang va h.k.) TXD qo’llanganda oqqa aylanib ketardi — endi eksportda asl rang qaytariladi.
+3. **Material kengaytmalari.** matfx (env-map), specular va reflection kengaytmalari saqlanadi; env-map teksturasi (`Ref`) TXD ga ham kiritiladi.
+4. Tekstura o’lchami “Eksport: maks. tekstura” sozlamasiga bog’liq (standart 1024; 2048 tanlansa asl o’lcham saqlanadi).
+
+## v0.0.75 — poligon ko’paytirish (asliga qaytarish)
+1. **Asboblar → Poligon ko’paytirish (asliga qaytarish).** “Poligon kamaytirish” bosilganda asl geometriya eslab qolinadi; yangi tugma uni tiklaydi (UV va materiallar bilan). Qayta-qayta kamaytirilsa ham eng birinchi asl qaytadi. Bekor qilish/Qaytarish (Ctrl+Z/Y) ishlaydi. Kamaytirgandan keyin mesh boshqa usulda o’zgargan bo’lsa, tiklanmaydi (ogohlantirish chiqadi).
+
+## v0.0.74 — eksport, outliner, undo/redo va ko’rinish tuzatishlari
+1. **Root dummy.** Eksport panelida “Root dummy qo’shish” belgisi (standart: o’chiq). O’chiq bo’lsa DFF da `root` freymi yozilmaydi (birinchi freym ildiz bo’ladi, qolganlari unga nisbatan), GLB/GLTF da qo’shimcha ildiz tuguni yozilmaydi (root o’zgarishi, masalan Z-up, bolalarga singdiriladi). GTA paketlari (gta-car) eski tuzilmada qoladi.
+2. **Outliner.** O’chirilgan meshlardan keyin bo’sh qolgan guruh/dummy satrlari ko’rsatilmaydi; o’chirilgan obyektlar tanlov (`MS`/`sel`) ro’yxatida qolib ketmaydi.
+3. **OBJ.** Yangi yozuvchi (`objOut`): ko’rinmas/dummy meshlar tashlanadi, dunyo koordinatalari, UV, normal, material guruhlari (`usemtl`) va `.mtl` fayli (avtomatik ikkinchi fayl). Matn formatlari endi `application/octet-stream` bilan saqlanadi — Safari/Android `.txt` qo’shmaydi (OBJ, VTK, WRL, USDA, OFF, XYZ, PCD, AMF…).
+4. **Sifatli qilish** — Asboblar bo’limida: “Sifatli qilish: LOW 3D → HQ…” (istalgan 3D uchun; Undo bilan qaytariladi).
+5. **Undo/Redo hamma narsada** (`js/autohist.js`): obyekt qo’shish/o’chirish, nom, ko’rinish, ko’chirish/aylantirish/o’lcham, tartib/ota-ona, geometriya (uchlar/indekslar), materiallar — foydalanuvchi amalidan keyin avtomatik tarixga yoziladi. Mavjud `hist()` buyruqlari bilan ikki marta yozilmaydi. Tarix 150 gacha.
+6. **3D ko’rinish** (`js/viewq.js`): renderer sRGB chiqaradi va ColorManagement yoqildi — turli formatlar bir xil rangda; rang teksturalari sRGB, normal/roughness chiziqli; protsedural studiya muhiti (metall/xrom barqaror); mipmap + anizotropiya (masofadagi titrash yo’qoladi); near/far kamera masofasiga moslanadi (tekis yuzalar “jang qilmaydi”); shaffof materialda chuqurlik yozish o’chiriladi.
+- Cheklov: bir xil tekislikda yotgan ikkita mesh (masalan LOD nusxalari) baribir titrashi mumkin — bu ma’lumot muammosi.
+
+## v0.0.73 — GTA V: donor usuli, RSC7 sarlavha tuzatishlari
+- **Tuzatildi (`gta5-write.js`):** YFT/YDR/YTD sarlavhasi endi haqiqiy versiyalar bilan yoziladi (YFT 162, YDR 165, YTD 13) va sahifa bayroqlarining yuqori yarim baytida versiya bor (namuna fayllardagidek). Avval hammasi 13 edi va bayroqlarda versiya yo’q edi — o’yin bunday faylni rad etishi mumkin edi. YTD tekstura `stride` maydoni namunalarga moslandi (DXT5: kenglik, DXT1: kenglik/2).
+- **Yangi: donor usuli** (`js/rsc7.js`, `js/ytd-write.js`, `js/yft-write.js`). “GTA V mashina” eksportida istalgan GTA V mashinasining `.yft` fayli **donor** bo’lib tanlanadi (oxirgi ochilgan `.yft` avtomatik, IndexedDB’da eslab qolinadi). Donorning skeleti, fizikasi va to’qnashuvi o’zgarmaydi; faqat geometriya (qismlar o’z suyagiga: `door_lf_dummy`→`door_dside_f` …), shaderlar (paint1/vehglass/tire/mesh/interior2/lightsemissive nusxasi, diffuse nomi YTD ga moslanadi) va chegaralar almashadi. Natija: `nom.yft + nom_hi.yft + nom.ytd`. Bloklar sahifa chegarasidan chiqmaydi, eski bloklar qayta ishlatiladi, joy yetmasa sig’im kengayadi; 6 ta namuna donorda tekshirilgan. Donor tanlanmasa — avvalgi (sizning) noldan yozish yo’li ishlaydi, lekin u fizika/to’qnashuvsiz.
+- YTD (donor yo’li): PCA asosli DXT kodlagich (41 dB PSNR), to’liq mipmap, xeshlar tartibli, tekis ranglar uchun `col_rrggbb`.
+- **Cheklov:** o’yinda sinab ko’rilmadi; to’qnashuv va handling donornikidek qoladi.
+- Sinovlar: `tools/test.js` ga YTD aylanma sinovi va sarlavha sinovi qo’shildi; YFT donor sinovi: `YFT_DONOR=/yo’l/oracle.yft node tools/test.js`.
+
 ## v0.0.72 — Shakl bilan Detach: aniq kesish, qoldiqsiz
 - **Tuzatish:** avval shakl faqat butun uchburchaklarni tanlardi — qirra tishli (zina-zina) chiqardi, ko’rinadigan rejimda esa piksel kenglikdan ingichka uchburchaklar tanlanmay “qoldiq” bo’lib qolardi.
 - **Yangi “✂ Aniq kesish” (standart yoqilgan):** shakl chizig’i kesib o’tgan uchburchaklar chiziq bo’ylab bo’linadi, shuning uchun ajratilgan qism qirrasi chizgan shaklingizdek **tekis** chiqadi. Oddiy kesishda uchburchak aynan kesilgan nuqtada bo’linadi (yangi yuzlar kam), murakkab joylarda ~3 piksel aniqlikkacha bo’linadi. Qo’shni uchburchaklar bir xil nuqtada bo’linadi — yoriq (T-tugun) bo’lmaydi; UV va normallar interpolyatsiya qilinadi; yuza o’zgarmaydi. Chiziq/cho’tka asboblari ham endi qalinlik bo’yicha aniq kesadi.
