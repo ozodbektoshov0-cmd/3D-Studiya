@@ -228,7 +228,7 @@ const A={
 "Juda katta": "كبير جدًا",
 "Asosiy rang": "اللون الأساسي",
 "Chap asboblar paneli": "لوحة الأدوات اليسرى",
-"Ko’rinish tugmalari (Ortho, Old…)": "أزرار العرض (Ortho، أمامي…)",
+"Ko’rinish tugmalari (Ortho, Karkas…)": "أزرار العرض (Ortho، هيكل سلكي…)",
 "O’ng panel (Outliner, Xossalar)": "اللوحة اليمنى (Outliner، الخصائص)",
 "Pastki holat qatori": "شريط الحالة السفلي",
 "O’ng panel kengligi": "عرض اللوحة اليمنى",

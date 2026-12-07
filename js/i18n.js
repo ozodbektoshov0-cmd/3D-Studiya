@@ -74,6 +74,14 @@ Yaltiroq bo’yoq|Glossy paint|Глянцевая краска
 Oyna|Glass|Стекло
 Mat|Matte|Матовый
 Poligon kamaytirish (% qoladi)|Reduce polygons (% kept)|Уменьшить полигоны (% остаётся)
+GTA SA: avto tayyorlash (kuzov, oyna, eshik, chiroq)|GTA SA: auto-prepare (body, windows, doors, lights)|GTA SA: авто-подготовка (кузов, стёкла, двери, фары)
+Tanlanganni kuzov (yashil) qilish|Make selected the body (green)|Сделать выбранное кузовом (зелёным)
+Avval kuzov meshlarini tanlang|Select the body meshes first|Сначала выберите меши кузова
+DFF: ixcham yozish|DFF: compact output|DFF: компактная запись
+Poligon ko’paytirish (asliga qaytarish)|Increase polygons (restore original)|Увеличить полигоны (вернуть оригинал)
+Poligon kamaytirishdan oldingi asl holatga qaytaradi|Restores the original mesh from before polygon reduction|Возвращает исходную сетку до уменьшения полигонов
+Qaytariladigan asl yo’q — avval poligon kamaytiring|No original to restore — reduce polygons first|Нечего восстанавливать — сначала уменьшите полигоны
+Geometriya kamaytirilgandan keyin o’zgargan — asliga qaytarib bo’lmaydi|Geometry changed after reduction — cannot restore original|Геометрия изменена после уменьшения — восстановить нельзя
 Yengil mashina 4.5 m|Car 4.5 m|Легковой автомобиль 4.5 м
 Kichik mashina 3.8 m|Small car 3.8 m|Малолитражка 3.8 м
 Sedan / politsiya 5.0 m|Sedan / police 5.0 m|Седан / полиция 5.0 м
@@ -232,7 +240,7 @@ Katta|Large|Большой
 Juda katta|Extra large|Очень большой
 Asosiy rang|Accent color|Основной цвет
 Chap asboblar paneli|Left tool panel|Левая панель инструментов
-Ko’rinish tugmalari (Ortho, Old…)|View buttons (Ortho, Front…)|Кнопки вида (Ortho, Спереди…)
+Ko’rinish tugmalari (Ortho, Karkas…)|View buttons (Ortho, Wireframe…)|Кнопки вида (Ortho, Каркас…)
 O’ng panel (Outliner, Xossalar)|Right panel (Outliner, Properties)|Правая панель (Outliner, Свойства)
 Pastki holat qatori|Bottom status bar|Нижняя строка состояния
 O’ng panel kengligi|Right panel width|Ширина правой панели

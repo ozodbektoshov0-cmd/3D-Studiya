@@ -217,6 +217,7 @@ function start(map){
  root.traverse(o=>{if(o.userData&&o.userData.dummy&&o.visible){sv.dum.push(o);o.visible=false}});
  try{select(null)}catch(e){}
  grid.visible=axs.visible=false;tc.visible=false;tc.enabled=false;ctl.enabled=false;ctl.update=()=>{};
+ UZS.setGame(true);   /* studiya poli, halqa va soya oynasi o’yin ichida yashirinadi */
  S.fog=new THREE.Fog(W.sky,W.fog[0],W.fog[1]);S.background=new THREE.Color(W.sky);
  S.add(W.g);
  // mashina o’rami
@@ -263,7 +264,7 @@ function stop(){
  cam.position.copy(sv.cam.p);cam.quaternion.copy(sv.cam.q);cam.fov=sv.cam.fov;cam.updateProjectionMatrix();ctl.target.copy(sv.cam.t);
  ctl.update=sv.upd;ctl.enabled=sv.en;grid.visible=sv.grid;axs.visible=sv.axs;tc.visible=sv.tc;tc.enabled=sv.tce;
  if(CAR&&sv.car){Object.assign(CAR,sv.car);CAR.F.copy(sv.car.F);CAR.C.copy(sv.car.C);Object.keys(sv.camT).forEach(k=>CAR.T[k]=sv.camT[k]);try{CX.buildRigs()}catch(e){}}
- root.updateMatrixWorld(true);toast('O’yin tugadi')}
+ UZS.setGame(false);root.updateMatrixWorld(true);toast('O’yin tugadi')}
 
 /* ---------- kirish ---------- */
 const KEYMAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hb'};

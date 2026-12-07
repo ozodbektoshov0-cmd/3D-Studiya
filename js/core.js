@@ -1,15 +1,14 @@
 const $=s=>document.querySelector(s),vp=$('#vp'),cv=$('#c');
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)};
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.01,5000);cam.position.set(4,3,5);
-S.add(new THREE.HemisphereLight(0xffffff,0x445566,1.2));
-const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(5,10,7);S.add(dl);
-const grid=new THREE.GridHelper(20,20,0x5a6578,0x333a47),axs=new THREE.AxesHelper(10);S.add(grid,axs);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;
-const tc=new THREE.TransformControls(cam,cv);S.add(tc);
+/* 3D ko’rinish sahnasi uz-car-studio (Viewport3D) dan olingan: js/uzview*.js. R / S / cam / ctl / root / dl nomlari avvalgidek qoladi */
+const UZS=UZV.createStage({cv,vp,toast});
+const R=UZS.R,S=UZS.S,cam=UZS.cam,ctl=UZS.ctl,root=UZS.root,dl=UZS.rig.key;
+const grid=new THREE.GridHelper(20,20,0x5a6578,0x333a47),axs=new THREE.AxesHelper(10);grid.visible=axs.visible=false;S.add(grid,axs);UZS.helpers.push(grid,axs);   /* muharrir yordamchilari: “Panjara” tugmasi yoqadi; suratga olishda yashiriladi */
+const tc=new THREE.TransformControls(cam,cv);S.add(tc);UZS.tc=tc;
 tc.addEventListener('dragging-changed',e=>ctl.enabled=!e.value);
-const root=new THREE.Group();S.add(root);let sel=null,wire=false,name='model';
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('WebGL konteksti vaqtincha to’xtadi — tiklanmoqda…')}catch(x){}});
+tc.addEventListener('objectChange',()=>UZS.markDirty());
+let sel=null,wire=false,name='model';
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());   /* ko’rinadigan xabar — uzview-ui.js dagi qoplama */
 cv.addEventListener('webglcontextrestored',()=>{try{R.setSize(vp.clientWidth||1,vp.clientHeight||1,false)}catch(x){}});
 (()=>{let f=0;const go=()=>{f=0;const r=vp.getBoundingClientRect();if(r.width>0&&r.height>0){R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}};go();new ResizeObserver(()=>{if(!f)f=requestAnimationFrame(go)}).observe(vp)})();
-(function loop(){requestAnimationFrame(loop);ctl.update();if(window.bh){bh.visible=!!sel;sel&&bh.setFromObject(sel)}R.render(S,cam)})();
+(function loop(){requestAnimationFrame(loop);const t=performance.now(),dt=loop.t?(t-loop.t)/1000:0;loop.t=t;UZS.tick(dt);ctl.update();if(window.bh){bh.visible=!!sel;sel&&bh.setFromObject(sel)}R.render(S,cam)})();

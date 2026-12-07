@@ -1,5 +1,5 @@
 /* ---- Blender uslubidagi qo’shimchalar ---- */
-var bh=new THREE.BoxHelper(new THREE.Object3D(),0xffa028);S.add(bh);
+var bh=new THREE.BoxHelper(new THREE.Object3D(),0xffa028);S.add(bh);UZS.helpers.push(bh);
 const H=window.CMD?CMD.undoStack:[],Y=window.CMD?CMD.redoStack:[];
 const hist=(u,r,l)=>window.CMD?CMD.register(u,r,l):(H.push({u,r}),Y.length=0);
 const undo=()=>{if(window.CMD)return CMD.undo();const a=H.pop();if(a){a.u();Y.push(a);refresh()}};
@@ -52,9 +52,10 @@ $('#smo').onclick=()=>{if(!sel)return;const ms=mats(sel),a=ms.map(m=>!!m.flatSha
  else{set(b);hist(()=>set(a),()=>set(b),'Silliq / qirrali')}
 };
 $('#mir').onclick=()=>{if(sel){const a=pose(sel);sel.scale.x*=-1;const b=pose(sel);hist(()=>put(a),()=>put(b),'Ko’zgu X');sync()}};
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const d=cam.position.distanceTo(ctl.target),v=new THREE.Vector3(...b.dataset.v.split(',').map(Number)).normalize();cam.position.copy(ctl.target).addScaledVector(v,d)});
-let ortho=false;const T=Math.tan(25*Math.PI/180)/Math.tan(Math.PI/180);
-function setOrtho(b){if(b==ortho)return;cam.position.sub(ctl.target).multiplyScalar(b?T:1/T).add(ctl.target);cam.fov=b?2:50;cam.far=b?1e5:5000;cam.updateProjectionMatrix();ortho=b;$('#ortho').classList.toggle('on',b)}
+/* v0.0.86: yuqori paneldagi Old / O’ng / Yuqori tugmalari olib tashlandi — ular pastdagi dock (uzview-ui.js) dagi bilan bir xil edi.
+   Kamera ko’rinishlari endi faqat dockda; Numpad 1 / 3 / 7 ham shu ko’rinishlarni (modelning old / o’ng / yuqori tomonini) ochadi. */
+let ortho=false;const PFV=UZV.FOV0,T=Math.tan(PFV/2*Math.PI/180)/Math.tan(Math.PI/180);   /* PFV — perspektiva ko’rish burchagi (uz-car-studio kamerasi: 42°) */
+function setOrtho(b){if(b==ortho)return;cam.position.sub(ctl.target).multiplyScalar(b?T:1/T).add(ctl.target);cam.fov=b?2:PFV;cam.far=b?1e5:5000;cam.updateProjectionMatrix();ortho=b;$('#ortho').classList.toggle('on',b)}
 const f0=fit;fit=o=>{const w=ortho;setOrtho(false);f0(o);if(w)setOrtho(true)};
 $('#ortho').onclick=()=>setOrtho(!ortho);
 $('#grid').onclick=e=>{grid.visible=axs.visible=e.target.classList.toggle('on')};
@@ -65,4 +66,4 @@ $('#rnd').onclick=()=>{const v=[grid.visible,axs.visible];grid.visible=axs.visib
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
  if(c&&k=='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(c&&k=='y'){e.preventDefault();redo()}
  else if(e.shiftKey&&k=='d'){e.preventDefault();$('#dup').click()}else if(k=='x'&&!c)$('#del').click();else if(k=='f'&&!c)fit(sel||undefined);
- else{const v={1:'0,0,1',3:'1,0,0',7:'0,1,.001'}[e.key];if(v&&e.code.startsWith('Numpad'))document.querySelector('[data-v="'+v+'"]').click()}});
+ else{const p={1:'front',3:'right',7:'top'}[e.key],sg=window.UZV&&UZV.stage;if(p&&sg&&e.code.startsWith('Numpad'))sg.camPreset(p)}});

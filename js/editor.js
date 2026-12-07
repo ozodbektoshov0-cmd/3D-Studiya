@@ -3,13 +3,20 @@ const meshes=()=>{const a=[];root.traverse(o=>o.isMesh&&a.push(o));return a};
 const mats=o=>[].concat(o.material||[]);
 function select(o){sel=o;o?tc.attach(o):tc.detach();$('#prop').hidden=!o;
  if(o){$('#nm').value=o.name;const m=mats(o)[0];if(m&&m.color)$('#col').value='#'+m.color.getHexString()}refresh()}
+const HK=new WeakSet(); /* ilgari ichida mesh bo’lgan guruhlar: bo’sh qolsa outlinerda ko’rsatilmaydi */
+const inRoot=o=>{for(let p=o;p;p=p.parent)if(p===root)return true;return false};
+const hasMesh=o=>o.children.some(c=>c.isMesh||hasMesh(c));
 function refresh(){applyTex();typeof sync=='function'&&sync();
- const L=$('#list');L.textContent='';const ml=meshes();let t=0;
- ml.forEach(m=>{const g=m.geometry,c=g.index?g.index.count:g.getAttribute('position').count;t+=c/3});
+ if(window.UZV&&UZV.stage)UZV.stage.sync();   /* sahna rejimi (bo’sh studiya / model) va pol o’lchami yangilansin */
+ /* o’chirilgan obyektlar tanlovda (MS / sel) qolib ketmasin */
+ [...MS].forEach(o=>{if(!inRoot(o))MS.delete(o)});
+ if(sel&&!inRoot(sel)){sel=null;try{tc.detach()}catch(e){}$('#prop').hidden=true}
+ const L=$('#list');L.textContent='';const ml=meshes();
  /* outliner daraxti: meshlar + nomli freym/dummy/guruhlar (Object3D, Group); har biri ochiladi-yopiladi */
  const nmI=new Map();ml.forEach((m,i)=>nmI.set(m,i+1));
  const OLC=window.OLC||(window.OLC=new Set());
- const cont=o=>!o.isMesh&&!o.isBone&&!o.isCamera&&!o.isLight&&!o.userData.grp&&(o.isGroup||o.type=='Object3D')&&!!o.name;
+ root.traverse(o=>{if(o!==root&&!o.isMesh&&o.children.length&&hasMesh(o))HK.add(o)});
+ const cont=o=>!o.isMesh&&!o.isBone&&!o.isCamera&&!o.isLight&&!o.userData.grp&&(o.isGroup||o.type=='Object3D')&&!!o.name&&(!HK.has(o)||hasMesh(o));
  const skip=o=>o.isBone||o.isCamera||o.isLight||(o.userData&&o.userData.grp);
  const hasRow=o=>o.children.some(c=>!skip(c)&&(c.isMesh||cont(c)||hasRow(c)));
  const rows=[];
@@ -33,11 +40,16 @@ function refresh(){applyTex();typeof sync=='function'&&sync();
     mine.forEach(x=>all?MS.delete(x):MS.add(x));if(all&&mine.includes(sel)){const n=[...MS][0];MS.delete(n);select(n||null);return}refresh()}
    else{MS.clear();mine.forEach(x=>MS.add(x));select(mine[0])}};
   L.append(b)});
- $('#st').textContent=ml.length?ml.length+' ta mesh · '+Math.round(t).toLocaleString()+' uchburchak':'Model ochilmagan.';
+ /* v0.0.86: pastki o’ng burchakdagi “N ta mesh · M uchburchak” / “Model ochilmagan.” olib tashlandi — o’sha sonlar chap tomondagi
+    holat yorliqlarida (Obyektlar, Uchlar, Uchburchak) bor; “Model ochilmagan” esa ko’rish oynasidagi yo’riqnomada. #st faqat “Razmer” (#dm) joyi uchun qoldi. */
 }
 function fit(o){const b=new THREE.Box3().setFromObject(o||root);if(b.isEmpty())return;
- const c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3()).length()||1;
- ctl.target.copy(c);cam.position.copy(c).add(new THREE.Vector3(.8,.6,1).normalize().multiplyScalar(d*1.3));cam.near=d/500;cam.far=d*50;cam.updateProjectionMatrix()}
+ const c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3()).length()||1,
+  fk=cam.fov>10?Math.tan(25*Math.PI/180)/Math.tan(cam.fov*Math.PI/360)*(typeof UZS!=='undefined'?UZS.aspectK():1):1;   /* ko’rish burchagi 50° dan farq qilsa ham model avvalgidek to’liq sig’adi; tik (telefon) ekranda esa yana uzoqroq */
+ /* kamera modelning OLD tomonidan (old-o’ng 3/4, yuqoridan) qaraydi — old tomon uzview-front.js orqali aniqlanadi (aks holda orqasi bilan ko’rinardi) */
+ const fr=typeof UZS!=='undefined'&&UZS.frontRight?UZS.frontRight():null,
+  dir=fr?fr.f.clone().add(fr.r.multiplyScalar(.8)).add(new THREE.Vector3(0,.6,0)).normalize():new THREE.Vector3(.8,.6,1).normalize();
+ ctl.target.copy(c);cam.position.copy(c).add(dir.multiplyScalar(d*1.3*fk));cam.near=d/500;cam.far=d*50;cam.updateProjectionMatrix()}
 $('#fit').onclick=()=>fit();
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{tc.setMode(b.dataset.m);document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b))});
 $('#wf').onclick=e=>{wire=!wire;e.target.classList.toggle('on',wire);meshes().forEach(m=>mats(m).forEach(x=>x.wireframe=wire))};
@@ -55,7 +67,8 @@ $('#vis').onclick=()=>{if(!sel)return;const o=sel,nv=!o.visible;
  if(window.CMD)CMD.execute({label:'Ko’rinish: '+(o.name||'obyekt'),execute:()=>o.visible=nv,redo:()=>o.visible=nv,undo:()=>o.visible=!nv});else o.visible=nv;refresh()};
 $('#del').onclick=()=>{if(sel){const o=sel;select(null);o.parent.remove(o);refresh()}};
 let dn=null;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if(!dn||tc.axis||window.em||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;
+cv.addEventListener('pointerup',e=>{
+ if(!dn||tc.axis||window.em||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;
  const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
  const h=rc.intersectObjects(root.children,true).find(x=>x.object.isMesh&&x.object.visible);if(!e.shiftKey&&!e.ctrlKey)MS.clear();select(h?h.object:null)});
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();

@@ -12,15 +12,14 @@ const each=fn=>{if(edG()===null)return;const L=real();if(!L.length)return toast(
 const mirA=a=>()=>{if(!sel)return;const p=pose(sel);sel.scale[a]*=-1;const b=pose(sel);hist(()=>put(p),()=>put(b));sync()};
 function menu(t,items){const d=document.createElement('details');d.className='mn';d.innerHTML='<summary></summary><div></div>';d.firstChild.textContent=t;
  items.forEach(([id,tx,fn])=>{const b=document.createElement('button');b.id=id;b.textContent=tx;b.onclick=fn;d.lastChild.append(b)});document.querySelector('header .sp').before(d);return d}
+/* v0.0.86: “Normalni teskari (flip)”, “Yakkalash (faqat tanlangan)” va “Hammasini ko’rsatish” bu yerdan olib tashlandi — “Asboblar” menyusida aynan shu
+   vazifalar bor (Normallarni teskari qilish, Faqat tanlanganni ko’rsatish, Hammasini ko’rsatish) va ular bekor qilish tarixiga ham yoziladi */
 menu('Model',[
- ['flp','Normalni teskari (flip)',()=>each(L=>L.forEach(m=>actG(m,flipG)))],
  ['wld','Weld (nuqtalarni birlashtirish + silliq)',()=>each(L=>{let a=0,b=0;L.forEach(m=>actG(m,g=>{const r=weldG(g);a+=r[0];b+=r[1]}));toast('Nuqtalar: '+a+' → '+b)})],
  ['apl','Transformni qotirish (Apply)',()=>each(L=>L.forEach(m=>{if(m.children.length)return toast(m.name+': ichida bolalari bor, o’tkazib yuborildi');
   const a=pose(m),og=m.geometry,ng=og.clone().applyMatrix4(m.matrix);if(m.matrix.determinant()<0)flipG(ng);
   m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1);m.geometry=ng;const b=pose(m);hist(()=>{m.geometry=og;put(a)},()=>{m.geometry=ng;put(b)})}))],
- ['myy','Ko’zgu Y',mirA('y')],['mzz','Ko’zgu Z',mirA('z')],
- ['iso','Yakkalash (faqat tanlangan)',()=>{const k=new Set(real());if(!k.size)return toast('Mesh tanlang');meshes().forEach(m=>m.visible=k.has(m))}],
- ['shw','Hammasini ko’rsatish',()=>meshes().forEach(m=>m.visible=true)]]);
+ ['myy','Ko’zgu Y',mirA('y')],['mzz','Ko’zgu Z',mirA('z')]]);
 /* razmer (bounding box) */
 const dm=document.createElement('span');dm.id='dm';$('#st').after(dm);
 function dim(){if(!sel){dm.textContent='';return}const s=new THREE.Box3().setFromObject(sel).getSize(new THREE.Vector3());dm.textContent='Razmer: '+[s.x,s.y,s.z].map(v=>+v.toFixed(3)).join(' × ')}
@@ -34,20 +33,22 @@ cv.addEventListener('pointerup',e=>{if(!me||!dn||tc.axis||Math.hypot(e.clientX-d
  if(mp.length==2){ml=new THREE.Line(new THREE.BufferGeometry().setFromPoints(mp),new THREE.LineBasicMaterial({color:0xffa028,depthTest:false}));ml.renderOrder=10;S.add(ml);
   const d=mp[1].clone().sub(mp[0]);toast('Masofa: '+d.length().toFixed(3)+'  (dx '+d.x.toFixed(3)+', dy '+d.y.toFixed(3)+', dz '+d.z.toFixed(3)+')')}else toast('2-nuqtani bosing')},true);
 /* soya */
-let sh=false;const gp=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.35}));gp.receiveShadow=true;gp.visible=false;gp.position.y=.001;S.add(gp);
+/* v0.0.84: soya endi uz-car-studio sahnasi (uzview.js) bilan birga boshqariladi: boshlang’ich holat manbadagidek (yoqilgan, GPU bo’lsa);
+   gp — model uchun soya tekisligi (ShadowMaterial), uning joyi, o’lchami va ko’rinishini sahna o’zi moslaydi */
+let sh=!!UZS.shadowsOn;const gp=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.35}));gp.receiveShadow=true;gp.visible=false;gp.position.y=.001;S.add(gp);UZS.setGp(gp);
 function shadows(){root.traverse(o=>{if(o.isMesh&&o.castShadow!==sh){o.castShadow=o.receiveShadow=sh;mats(o).forEach(m=>m.needsUpdate=true)}})}
 const rf0=refresh;refresh=()=>{rf0();sh&&shadows()};
 /* animatsiya */
 const AN=[],clk=new THREE.Clock();let play=false;
 function anim(o){AN.push(new THREE.AnimationMixer(o));AN[AN.length-1].timeScale=1;o.animations.forEach(c=>AN[AN.length-1].clipAction(c).play());toast(o.animations.length+' ta animatsiya topildi — Ko’rinish → Animatsiya')}
 (function lp(){requestAnimationFrame(lp);const d=clk.getDelta();if(play)AN.forEach(m=>m.update(d))})();
+/* v0.0.86: “Avto aylanish” bu yerdan olib tashlandi — ko’rish oynasi pastidagi “360° Aylanish” tugmasi bilan bir xil vazifa (tezligi Sozlamalardagi
+   “Avto aylanish tezligi” bilan o’zgaradi). “O’lchash” esa chap asboblar panelida (#tmsr) bor; bu tugma yashirin qoladi, chunki panel uni bosadi (css/simple.css). */
 const vm=menu('Ko’rinish',[
  ['msr','O’lchash (2 nuqta)',e=>{me=!me;mp=[];if(ml){S.remove(ml);ml=null}e.target.classList.toggle('on',me);toast(me?'O’lchash: modelda 2 nuqtani bosing':'O’lchash o’chirildi')}],
- ['shd','Soya',e=>{sh=!sh;R.shadowMap.enabled=sh;R.shadowMap.type=THREE.PCFSoftShadowMap;dl.castShadow=sh;gp.visible=sh;
-  const d=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).length()||10,c=dl.shadow.camera;gp.scale.set(d*3,1,d*3);c.left=c.bottom=-d;c.right=c.top=d;c.near=.1;c.far=d*8;c.updateProjectionMatrix();
-  dl.position.set(d*.5,d*1.2,d*.7);dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-.0005;shadows();e.target.classList.toggle('on',sh)}],
- ['rot','Avto aylanish',e=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=2;e.target.classList.toggle('on',ctl.autoRotate)}],
+ ['shd','Soya',e=>{sh=!sh;UZS.setShadows(sh);shadows();e.target.classList.toggle('on',sh)}],
  ['anb','Animatsiya ▶',e=>{if(!AN.length)return toast('Animatsiya yo’q (GLB/FBX da bo’lishi kerak)');play=!play;e.target.textContent=play?'Animatsiya ⏸':'Animatsiya ▶'}],
- ['bgd','Fon: standart',()=>{S.background=null;vp.style.background=''}]]);
+ ['bgd','Fon: standart',()=>{S.background=null;vp.style.background='';UZS.setBackground(null)}]]);
+$('#shd').classList.toggle('on',sh);
 const br=document.createElement('div');br.className='row';br.innerHTML='<span>Fon rangi</span><input type="color" id="bgc" value="#444444">';vm.lastChild.append(br);
-$('#bgc').oninput=e=>{S.background=new THREE.Color(e.target.value);vp.style.background=e.target.value};
+$('#bgc').oninput=e=>{S.background=new THREE.Color(e.target.value);vp.style.background=e.target.value;UZS.setBackground(e.target.value)};

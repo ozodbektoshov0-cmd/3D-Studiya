@@ -607,9 +607,8 @@ if(typeof document!=='undefined'){
   };
   dlg.showModal();
  };
- const b1=document.querySelector('#hqcar'),b2=document.querySelector('#gtahq');
+ const b1=document.querySelector('#hqcar');   /* v0.0.86: GTA menyusidagi ikkinchi nusxa (#gtahq) olib tashlandi — bitta tugma qoldi */
  if(b1)b1.onclick=openHqDialog;
- if(b2)b2.onclick=openHqDialog;
 }
 
 const api={

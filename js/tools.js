@@ -23,10 +23,24 @@ function decimate(m,ratio){
  ng.setIndex(best.out);if(g.groups.length)best.G.forEach(q=>q[1]&&ng.addGroup(q[0],q[1],q[2]));
  if(!ng.getAttribute('normal'))ng.computeVertexNormals();return ng;
 }
+/* asl geometriya userData ga yozilmaydi (GLB/loyihaga eksport bo’lib ketadi) — WeakMap da saqlanadi: mesh → {orig, cur} */
+const DEC=new WeakMap();
 $('#decb').onclick=()=>{const L=(real().length?real():meshes().filter(o=>!o.userData.dummy));if(!L.length)return toast('Mesh yo’q');
  const r=Math.min(.95,Math.max(.05,(+$('#dec').value||50)/100)),jobs=[];let a=0,b=0;
- L.forEach(m=>{const g=m.geometry,ng=decimate(m,r);if(ng){a+=(g.index?g.index.count:g.getAttribute('position').count)/3;b+=ng.index.count/3;jobs.push([m,g,ng]);m.geometry=ng}});
- hist(()=>jobs.forEach(([m,g])=>m.geometry=g),()=>jobs.forEach(([m,,ng])=>m.geometry=ng));refresh();toast(Math.round(a)+' → '+Math.round(b)+' uchburchak')};
+ L.forEach(m=>{const g=m.geometry,ng=decimate(m,r);if(ng){a+=(g.index?g.index.count:g.getAttribute('position').count)/3;b+=ng.index.count/3;
+  const d=DEC.get(m),prev=d?d.cur:null,orig=d&&d.cur===g?d.orig:g;/* kamaytirish ustiga kamaytirsa ham eng birinchi asl saqlanadi */
+  jobs.push([m,g,ng,d&&{...d}]);DEC.set(m,{orig,cur:ng});m.geometry=ng}});
+ hist(()=>jobs.forEach(([m,g,,d])=>{m.geometry=g;d?DEC.set(m,d):DEC.delete(m)}),()=>jobs.forEach(([m,g,ng,d])=>{m.geometry=ng;DEC.set(m,{orig:d&&d.cur===g?d.orig:g,cur:ng})}));refresh();toast(Math.round(a)+' → '+Math.round(b)+' uchburchak')};
+/* poligon ko’paytirish = asliga qaytarish (kamaytirishdan oldingi geometriya) */
+const triN=g=>(g.index?g.index.count:g.getAttribute('position').count)/3;
+$('#decr').onclick=()=>{const all=(real().length?real():meshes().filter(o=>!o.userData.dummy)).filter(m=>DEC.has(m));
+ if(!all.length)return toast('Qaytariladigan asl yo’q — avval poligon kamaytiring');
+ const L=all.filter(m=>m.geometry===DEC.get(m).cur);/* keyin boshqa tahrir qilingan bo’lsa — asl eskirgan */
+ if(!L.length)return toast('Geometriya kamaytirilgandan keyin o’zgargan — asliga qaytarib bo’lmaydi');
+ const jobs=[];let a=0,b=0;
+ L.forEach(m=>{const d=DEC.get(m),g=m.geometry;a+=triN(g);b+=triN(d.orig);jobs.push([m,g,d.orig,d]);m.geometry=d.orig;DEC.delete(m)});
+ hist(()=>jobs.forEach(([m,g,,d])=>{m.geometry=g;DEC.set(m,d)}),()=>jobs.forEach(([m,,o])=>{m.geometry=o;DEC.delete(m)}));refresh();
+ toast(Math.round(a)+' → '+Math.round(b)+' uchburchak (asl tiklandi)'+(all.length>L.length?' · '+(all.length-L.length)+' ta o’tkazib yuborildi':''))};
 
 /* avto razmer: uzun o’q Z, GTA o’lchamiga moslash, yerga qo’yish */
 function ground(){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),c=b.getCenter(new THREE.Vector3());root.children.forEach(o=>o.position.add(new THREE.Vector3(-c.x,-b.min.y,-c.z)))}

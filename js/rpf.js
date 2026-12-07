@@ -12,9 +12,24 @@ async function rpfRead(f,depth){
   if(E.getUint32(p+4,true)==0x7FFFFF00){const a=E.getUint32(p+8,true),c=E.getUint32(p+12,true);for(let k=0;k<c;k++)walk(a+k,i?pre+name+'/':pre,dep+1)}
   else{const o=b3(p+5);L.push({path:pre+name,sz:b3(p+2),off:(o&0x7FFFFF)*512,res:!!(o&0x800000),a:E.getUint32(p+8,true),b:E.getUint32(p+12,true)})}};
  walk(0,'',0);
+ /* 16 MB dan katta resurslar: yozuvdagi o’lcham maydoni 0xFFFFFF bo’ladi — haqiqiy o’lcham resurs sarlavhasida.
+    Sarlavha formatiga ishonib bo’lmaydi, shuning uchun nomzod (boshlanish, oxir) larni sinab, deflate oqimi haqiqatan boshlanishini tekshiramiz. */
+ const offs=L.filter(x=>!x.src).map(x=>x.off).sort((a,b)=>a-b);
+ const upper=e=>{for(const o of offs)if(o>e.off)return Math.min(o,f.size)-e.off;return f.size-e.off};
+ const big=async e=>{
+  const H=new Uint8Array(await f.slice(e.off,e.off+16).arrayBuffer()),S=((H[7])|(H[14]<<8)|(H[5]<<16)|(H[2]<<24))>>>0,cand=[];
+  const magic=new DataView(H.buffer).getUint32(0,true)==0x37435352;
+  if(S>16&&e.off+S<=f.size){cand.push([16,S]);cand.push([16,S+16])}
+  if(magic)cand.push([16,upper(e)]);
+  cand.push([16,upper(e)],[0,upper(e)]);
+  for(const[st,en]of cand){if(en<=st||e.off+en>f.size)continue;
+   if(await deflateOK(f.slice(e.off+st,e.off+Math.min(en,st+(1<<18))))){
+    const hd=new Uint8Array(new Uint32Array([0x37435352,(e.a>>>28&15)<<4|(e.b>>>28&15),e.a,e.b]).buffer);
+    e.real=en-st;return new Blob([hd,f.slice(e.off+st,e.off+en)])}}
+  throw Error('Katta resurs (≥16 MB) o’lchami/boshlanishi aniqlanmadi — fayl shifrlangan yoki boshqa formatda bo’lishi mumkin')};
  const get=async e=>{
   if(e.src)return e.src.get(e.orig);
-  if(e.res){if(e.sz==0xFFFFFF)throw Error('Juda katta resurs qo’llanmaydi');
+  if(e.res){if(e.sz==0xFFFFFF)return big(e);
    if(new DataView(await f.slice(e.off,e.off+4).arrayBuffer()).getUint32(0,true)==0x37435352)return f.slice(e.off,e.off+e.sz);
    const hd=new Uint8Array(new Uint32Array([0x37435352,(e.a>>>28&15)<<4|(e.b>>>28&15),e.a,e.b]).buffer);
    return new Blob([hd,f.slice(e.off,e.off+e.sz)])}
@@ -35,7 +50,7 @@ async function rpf(f){const{L,get}=await rpfRead(f);
  const draw=()=>{const q=$('#rq').value.toLowerCase(),l=$('#rl');l.textContent='';
   L.filter(e=>e.path.toLowerCase().includes(q)).slice(0,300).forEach(e=>{
    const r=document.createElement('div'),s=document.createElement('span'),fn=e.path.split('/').pop();
-   s.textContent=e.path+' · '+Math.round((e.res?e.sz:(e.sz||e.a))/1024)+' KB';r.append(s);
+   s.textContent=e.path+' · '+(e.sz==0xFFFFFF?'≥16 MB':Math.round((e.res?e.sz:(e.sz||e.a))/1024)+' KB');r.append(s);
    r.append(mk('Yuklab olish',async()=>{try{saveBlob(await get(e),fn)}catch(x){toast(x.message)}}));
    if(/\.(glb|gltf|obj|stl|ply|dff|txd|yft|ytd|ydr)$/i.test(fn))r.append(mk('Ochish',async()=>{try{const b=await get(e);d.close();const y=/\.(yft|ydr)$/i.test(fn)?pairYtd(L,e.path):null;if(y)try{await ytd(await get(y))}catch(z){toast('YTD: '+z.message)}await load(new File([b],fn))}catch(x){toast(x.message)}}));
    if(/\.rpf$/i.test(fn))r.append(mk('Ichini ochish',async()=>{try{await rpf(new File([await get(e)],fn))}catch(x){toast(x.message)}}));

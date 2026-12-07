@@ -40,11 +40,18 @@ window.gtaAsk=function(fmt){
   ok.onclick=()=>{const v={};for(const k in inp)v[k]=F.find(x=>x[0]==k)[2]?(+inp[k].value||0):gtaName(inp[k].value);
    v.name=v.name||nm;v.txd=v.txd||v.name;v.hq=!!(hqChk&&hqChk.checked);
    try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},v,{txdFor:v.name})))}catch(e){}
-   const full=Object.assign({},d,v);done(full)};
+   const full=Object.assign({},d,v);if(donor){full.donor=donor.buf;full.hideWheels=hideW}done(full)};
   no.onclick=()=>done(null);dlg.addEventListener('cancel',e=>{e.preventDefault();done(null)});dlg.addEventListener('keydown',e=>e.stopPropagation());
   dlg.showModal();
  });
 };
+/* ---- GTA V donor (istalgan mashina .yft’i): oxirgi ochilgani IndexedDB’da eslab qolinadi ---- */
+const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('s3d-v5',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbSet=async(k,v)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
+const idbGet=async k=>{const d=await idb();return new Promise((ok,no)=>{const r=d.transaction('k').objectStore('k').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
+window.V5={donor:null,
+ async set(f){try{const b=f.arrayBuffer?await f.arrayBuffer():f;this.donor={name:f.name||'donor.yft',buf:b};try{await idbSet('donor',this.donor)}catch(e){}}catch(e){}},
+ async get(){if(this.donor)return this.donor;try{const d=await idbGet('donor');if(d&&d.buf)this.donor=d}catch(e){}return this.donor}};
 const crlf=a=>a.join('\r\n');
 window.gtaIde=P=>crlf(['objs',[P.id,P.name,P.txd,P.draw,P.flags].join(', '),'end','']);
 window.gtaIpl=P=>crlf(['inst',[P.id,P.name,P.interior||0,P.x,P.y,P.z,0,0,0,1,-1].join(', '),'end','']);
@@ -60,11 +67,18 @@ window.gtaBuild=async function(fmt,P,dm){
  if(fmt=='col'){const b=await colBytes();return{blob:b,ext:'col',name:P.name,notes}}
  const files={};
  if(fmt=='gta5-car'){
+  if(P.donor&&window.yftDonorOut){ /* donor usuli: to’liq fizikali YFT + _hi + YTD */
+   const r=await yftDonorOut(P.donor,{name:P.name,hideWheels:P.hideWheels}),y=await ytdOutV2(),i=r.info;
+   files[P.name+'.yft']=r.bytes;files[P.name+'_hi.yft']=r.bytes;files[P.txd+'.ytd']=y;
+   notes.push('Donor: '+i.donor+' · '+i.geoms+' geometriya, '+i.tris+' uchburchak, '+i.shaders+' shader');
+   return{blob:new Blob([fflate.zipSync(files,{level:0})],{type:'application/zip'}),ext:'zip',name:P.name+'_gta5',notes,files:Object.keys(files)};
+  }
+  notes.push('Donor tanlanmadi: fizika va to’qnashuvsiz oddiy YFT yozildi');
   files[P.name+'.yft']=await u8(yftOut());
   try{const t=await ytdOut();if(t&&(t.byteLength||t.length))files[P.txd+'.ytd']=await u8(t);else notes.push('YTD: tekstura yo’q')}catch(e){notes.push('YTD yaratilmadi: '+(e.message||e))}
   return{blob:new Blob([fflate.zipSync(files,{level:6})],{type:'application/zip'}),ext:'zip',name:P.name+'_gta5',notes,files:Object.keys(files)};
  }
- files[P.name+'.dff']=await u8(dffOut());
+ files[P.name+'.dff']=await u8(dffOut(true));
  try{const t=await txdOut();if(t&&(t.byteLength||t.length))files[P.txd+'.txd']=await u8(t);else notes.push('TXD: tekstura yo’q')}catch(e){notes.push('TXD yaratilmadi: '+(e.message||e))}
  if(fmt=='gta-obj'){
   try{files[P.name+'.col']=await u8(await colBytes())}catch(e){notes.push('COL yaratilmadi: '+(e.message||e))}

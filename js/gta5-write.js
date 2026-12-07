@@ -124,8 +124,8 @@ class RscBuilder{
   const hd=new DataView(out.buffer);
   hd.setUint32(0,0x37435352,true);
   hd.setUint32(4,version>>>0,true);
-  hd.setUint32(8,sf.flags>>>0,true);
-  hd.setUint32(12,pf.flags>>>0,true);
+  hd.setUint32(8,((sf.flags&0x0FFFFFFF)|((version>>4&15)<<28))>>>0,true);
+  hd.setUint32(12,((pf.flags&0x0FFFFFFF)|((version&15)<<28))>>>0,true);
   out.set(comp,16);
   return out;
  }
@@ -303,7 +303,7 @@ function ytdBuildFromList(texEntries,opts){
   rb.wu16(texOff+0x50,curW);
   rb.wu16(texOff+0x52,curH);
   rb.wu16(texOff+0x54,1);
-  rb.wu16(texOff+0x56,Math.max(1,(curW+3)>>2)*(hasAlpha?16:8));
+  rb.wu16(texOff+0x56,hasAlpha?curW:Math.max(1,curW>>1));
   rb.wu32(texOff+0x58,fourCC);
   rb.wu8(texOff+0x5C,0);
   rb.wu8(texOff+0x5D,mips.length);
@@ -819,7 +819,7 @@ function yftBuildFromMeshes(meshList,opts,T){
   if(optTotals.dupVertsRemoved||optTotals.degenTrisRemoved){
    yftOut.info.push('opt: -'+optTotals.dupVertsRemoved+' uch, -'+optTotals.degenTrisRemoved+' degen');
   }
-  return rb.pack(13,opts.fflate);
+  return rb.pack(165,opts.fflate);
  }
 
  /* YFT (gtaFragType) */
@@ -891,7 +891,7 @@ function yftBuildFromMeshes(meshList,opts,T){
  if(optTotals.dupVertsRemoved||optTotals.degenTrisRemoved){
   yftOut.info.push('opt: -'+optTotals.dupVertsRemoved+' uch, -'+optTotals.degenTrisRemoved+' degen');
  }
- return rb.pack(13,opts.fflate);
+ return rb.pack(162,opts.fflate);
 }
 
 function yftOut(opts){

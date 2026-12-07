@@ -5,10 +5,19 @@ async function rawInflate(blob){
  if(typeof DecompressionStream!='undefined'&&blob.stream){try{return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}catch(e){}}
  if(typeof fflate=='undefined'&&typeof lazy=='function')await lazy('vendor/fflate.min.js');
  if(typeof fflate=='undefined')throw Error('Siqilgan faylni ochib bo’lmadi (fflate yo’q)');
+ /* katta fayllar: bo’lak-bo’lak (4 MB) ochish — butun faylni ikki-uch nusxada xotiraga olmaydi; oxiridagi ortiqcha baytlarga chidamli */
+ try{const out=[];let tot=0,done=false;const inf=new fflate.Inflate((c,fin)=>{out.push(c);tot+=c.length;if(fin)done=true});
+  const CH=4<<20;let ferr=null;
+  for(let p=0;p<blob.size&&!done;p+=CH){try{inf.push(new Uint8Array(await blob.slice(p,p+CH).arrayBuffer()),p+CH>=blob.size)}catch(e){ferr=e;break}}
+  if(done||(!ferr&&tot>0)){const u=new Uint8Array(tot);let q=0;out.forEach(c=>{u.set(c,q);q+=c.length});out.length=0;return u.buffer}}catch(e){}
  const src=new Uint8Array(await blob.arrayBuffer());let u;
  for(const fn of[fflate.inflateSync,fflate.unzlibSync]){try{u=fn(src);break}catch(e){}}
  if(!u)throw Error('Siqilgan ma’lumot buzuq yoki qo’llanmaydigan format (RSC7 deflate emas)');
  return u.byteOffset==0&&u.length==u.buffer.byteLength?u.buffer:u.slice().buffer}
+/* deflate oqimi boshi to’g’rimi (oldindan tekshirish: nomzod boshlanish nuqtasini tanlash uchun) */
+async function deflateOK(blob){
+ if(typeof fflate=='undefined'&&typeof lazy=='function')await lazy('vendor/fflate.min.js');
+ try{let n=0;const inf=new fflate.Inflate(c=>{n+=c.length});inf.push(new Uint8Array(await blob.arrayBuffer()),false);return n>0}catch(e){return false}}
 async function yft(blob,ydr){
  const hd=new DataView(await blob.slice(0,32).arrayBuffer()),skip=hd.getUint32(16,true)==0x37435352?32:16; /* ba'zi fayllarda RSC7 sarlavha ikki marta yozilgan */
  if(hd.getUint32(0,true)!=0x37435352)throw Error('Bu RSC7 resurs emas');

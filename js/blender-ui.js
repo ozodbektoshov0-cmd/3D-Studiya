@@ -40,7 +40,7 @@ const put=(el,n)=>{if(el)el.innerHTML=ic(n)};
 
 const lg=q('.logo');if(lg)lg.insertAdjacentHTML('afterbegin',ic('logo'));
 const map={'[data-m=translate]':'move','[data-m=rotate]':'rot','[data-m=scale]':'scl','#tmsr':'meas','#tadd':'cube','#fit':'fit',
- '[data-pt=obj]':'obj','[data-pt=mat]':'mat','[data-pt=tex]':'tex','[data-pt=car]':'car','#gzz':'zoom','#gzp':'pan','#gzo':'persp',
+ '[data-pt=obj]':'obj','[data-pt=mat]':'mat','[data-pt=tex]':'tex','[data-pt=car]':'car','#gzz':'zoom','#gzp':'pan',
  '#tj0':'j0','#tp1':'p1','#tn1':'n1','#tj1':'j1'};
 Object.entries(map).forEach(([s,n])=>put(q(s),n));
 qa('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
@@ -104,17 +104,27 @@ function dragBtn(b,fn,click){let st=null;
 dragBtn(q('#gzz'),(dx,dy)=>{const o=cam.position.clone().sub(ctl.target).multiplyScalar(Math.exp(dy*.012));cam.position.copy(ctl.target).add(o)},()=>fit(typeof sel!='undefined'&&sel||undefined));
 dragBtn(q('#gzp'),(dx,dy)=>{const k=cam.position.distanceTo(ctl.target)*.0018,r=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1),
  o=r.multiplyScalar(-dx*k).add(u.multiplyScalar(dy*k));cam.position.add(o);ctl.target.add(o)});
-q('#gzo').onclick=()=>q('#ortho').click();
+/* v0.0.86: gizmo yonidagi Perspektiva/Ortho tugmasi olib tashlandi — yuqori paneldagi “Ortho” bilan bir xil edi */
 
 const VN={front:['Old','Front','Спереди','أمامي'],back:['Orqa','Back','Сзади','خلفي'],right:['O’ng','Right','Справа','يمين'],left:['Chap','Left','Слева','يسار'],top:['Yuqori','Top','Сверху','علوي'],bottom:['Pastki','Bottom','Снизу','سفلي'],user:['Erkin','User','Пользов.','حر']};
 const vl=q('#vlb');
-function viewLabel(){const d=new THREE.Vector3();cam.getWorldDirection(d);let k='user';
- const T=.9995;if(d.z<-T)k='front';else if(d.z>T)k='back';else if(d.x<-T)k='right';else if(d.x>T)k='left';else if(d.y<-T)k='top';else if(d.y>T)k='bottom';
- const o=q('#ortho').classList.contains('on'),n=VN[k],g=lang(),i={uz:0,en:1,ru:2,ar:3}[g];
+/* Yorliq pastdagi dock (uzview-ui.js) dagi ko’rinishlar bilan bir xil ma’noda: modelning old / orqa / o’ng / chap tomoni (UZV.stage.frontRight), ~8° aniqlik bilan.
+   (Avval dunyo o’qlariga aniq mos kelgandagina “Old” deyilardi; dockdagi “Old” esa 4° balandroqdan qaraydi — yorliq doim “Erkin” chiqarardi.) */
+function viewKey(){
+ const sg=window.UZV&&UZV.stage,o=cam.position.clone().sub(ctl.target),n=o.length();
+ if(n<1e-9)return 'user';
+ o.divideScalar(n);
+ const C=Math.cos(8*Math.PI/180);
+ if(o.y>C)return 'top';if(o.y<-C)return 'bottom';
+ if(sg&&sg.frontRight&&Math.abs(o.y)<.5){
+  const fr=sg.frontRight(),h=new THREE.Vector3(o.x,0,o.z).normalize(),df=h.dot(fr.f),dr=h.dot(fr.r);
+  if(df>C)return 'front';if(df<-C)return 'back';if(dr>C)return 'right';if(dr<-C)return 'left'}
+ return 'user'}
+function viewLabel(){
+ const o=q('#ortho').classList.contains('on'),n=VN[viewKey()],g=lang(),i={uz:0,en:1,ru:2,ar:3}[g];
  const dirTxt=i!=null?n[i]:((window.I18N&&I18N.l(n[0]))||n[1]);
  const tx=dirTxt+' · '+(o?L('Ortografik','Orthographic','Ортографический'):L('Perspektiva','Perspective','Перспектива'));
- if(vl.textContent!=tx)vl.textContent=tx;
- q('#gzo').classList.toggle('on',o)}
+ if(vl.textContent!=tx)vl.textContent=tx}
 
 /* ---------- outliner ---------- */
 /* indekssiz geometriyada (OBJ, STL…) har uchburchak o’z uchlariga ega — “Uchlar” sonini Blender kabi noyob nuqtalar bo’yicha hisoblaymiz (kesh bilan) */
@@ -128,8 +138,7 @@ refresh=function(){rf0.apply(this,arguments);try{deco()}catch(e){console.warn(e)
 function deco(){
  const ml=meshes(),L0=q('#list');let v=0,t=0;
  ml.forEach(m=>{const p=m.geometry&&m.geometry.getAttribute('position');if(p){v+=uniq(m.geometry,p);t+=m.geometry.index?m.geometry.index.count/3:p.count/3}});
- CN={v,t:Math.round(t),o:ml.length};
- q('#ocnt').textContent=ml.length?ml.length:'';
+ CN={v,t:Math.round(t),o:ml.length};   /* v0.0.86: Outliner sarlavhasidagi son olib tashlandi — pastki qatordagi “Obyektlar” bilan bir xil edi (#ocnt faqat tugmalar joyi sifatida qoldi) */
  qa(':scope>button',L0).forEach(b=>{const m=b._o;if(!m)return;
   const txt=b.textContent;b.textContent='';
   const OL=window.OLC||(window.OLC=new Set());

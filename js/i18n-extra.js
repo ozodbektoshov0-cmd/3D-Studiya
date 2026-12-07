@@ -201,7 +201,7 @@ const ROWS=[
 ["Juda katta","Çox böyük","Çok büyük","Өте үлкен","Өтө чоң","Хеле калон","Örän uly"],
 ["Asosiy rang","Əsas rəng","Ana renk","Негізгі түс","Негизги түс","Ранги асосӣ","Esasy reňk"],
 ["Chap asboblar paneli","Sol alətlər paneli","Sol araç paneli","Сол жақ құралдар тақтасы","Сол жак куралдар панели","Панели абзорҳои чап","Çep gurallar paneli"],
-["Ko’rinish tugmalari (Ortho, Old…)","Görünüş düymələri (Ortho, Ön…)","Görünüm düğmeleri (Ortho, Ön…)","Көрініс батырмалары (Ortho, Алды…)","Көрүнүш баскычтары (Ortho, Алды…)","Тугмаҳои намоиш (Ortho, Пеш…)","Görnüş düwmeleri (Ortho, Öň…)"],
+["Ko’rinish tugmalari (Ortho, Karkas…)","Görünüş düymələri (Ortho, Karkas…)","Görünüm düğmeleri (Ortho, Tel kafes…)","Көрініс батырмалары (Ortho, Қаңқа…)","Көрүнүш баскычтары (Ortho, Каркас…)","Тугмаҳои намоиш (Ortho, Каркас…)","Görnüş düwmeleri (Ortho, Karkas…)"],
 ["O’ng panel (Outliner, Xossalar)","Sağ panel (Outliner, Xüsusiyyətlər)","Sağ panel (Outliner, Özellikler)","Оң жақ тақта (Outliner, Қасиеттер)","Оң жак панель (Outliner, Касиеттер)","Панели рост (Outliner, Хусусиятҳо)","Sag panel (Outliner, Häsiýetler)"],
 ["Pastki holat qatori","Alt vəziyyət sətri","Alt durum çubuğu","Төменгі күй жолағы","Төмөнкү абал тилкеси","Сатри ҳолати поёнӣ","Aşaky ýagdaý setiri"],
 ["O’ng panel kengligi","Sağ panel eni","Sağ panel genişliği","Оң жақ тақта ені","Оң жак панель туурасы","Паҳноии панели рост","Sag paneliň ini"],

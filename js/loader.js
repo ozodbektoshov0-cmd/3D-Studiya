@@ -37,7 +37,7 @@ async function load(f){
  else if(ext=='wdr'){toast(f.name+': GTA IV modeli ochilmoqda…');o=await wft(f,true)}
  else if(ext=='ytd'){toast(f.name+': teksturalar ochilmoqda…');await ytd(f);return}
  else if(ext=='ydr'){toast(f.name+': GTA V modeli ochilmoqda…');o=await yft(f,true)}
- else if(ext=='yft'){toast(f.name+': GTA V modeli ochilmoqda…');o=await yft(f)}
+ else if(ext=='yft'){toast(f.name+': GTA V modeli ochilmoqda…');if(window.V5&&!/_hi\.yft$/i.test(f.name))V5.set(f);o=await yft(f)}
  else if(ext=='dff')o=dff(buf);
  else if(ext=='txd'){txd(buf);return}
  else throw Error('“.'+ext+'” formati hozircha qo’llanmaydi (YDD hozircha yo’q)');

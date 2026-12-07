@@ -25,18 +25,20 @@ async function txdOut(){
  const VER=0x1803FFFF,U=a=>new Uint8Array(new Uint32Array(a).buffer),
   cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o},
   ck=(t,...a)=>{const d=cat(a);return cat([U([t,d.length,VER]),d])},E=()=>ck(3);
- const used=new Set();meshes().forEach(o=>mats(o).forEach(m=>{const n=m.userData.tex||(m.map&&m.map.name);if(n)used.add(rwName(n).toLowerCase())}));
+ const used=new Set();meshes().forEach(o=>mats(o).forEach(m=>{const n=m.userData.tex||(m.map&&m.map.name);if(n)used.add(rwName(n).toLowerCase());if(m.userData.rwExt)rwExtTex(m.userData.rwExt).forEach(z=>used.add(rwName(z).toLowerCase()))}));   /* matfx env-map (“Ref”) ham TXD da bo’lishi kerak */
  const okImg=t=>t&&t.image&&t.image.width>0,cand=new Map();Object.values(tex).forEach(t=>{if(okImg(t))cand.set(rwName(t.name).toLowerCase(),t)});
  meshes().forEach(o=>mats(o).forEach(m=>{const n=m.userData.tex;if(n&&okImg(m.map)&&!cand.has(rwName(n).toLowerCase()))cand.set(rwName(n).toLowerCase(),{name:n,image:m.map.image})}));
  let L=[...cand.entries()].filter(([k])=>used.has(k)).map(e=>e[1]);if(!L.length)L=[...cand.values()];
  if(!L.length)throw Error('Tekstura yo’q: avval TXD yoki PNG oching');
  const mxs=+$('#txm').value||1024,p2=n=>Math.max(4,Math.min(mxs,2**Math.round(Math.log2(n)))),nat=[];
- for(const t of L){toast('TXD: '+t.name+'…');await new Promise(r=>setTimeout(r,0));
+ for(const t of L){const rr=t.userData&&t.userData.rwRaw;
+  if(rr&&Math.max(rr.w,rr.h)<=mxs&&rr.name===rwName(t.name)&&t.image&&txdHash(t.image)===rr.hash){nat.push(rr.bytes);continue}   /* o’zgarmagan asl tekstura — baytma-bayt saqlanadi (yo’qotishsiz) */
+  toast('TXD: '+t.name+'…');await new Promise(r=>setTimeout(r,0));
   const im=t.image,W=p2(im.width),H=p2(im.height),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),lv=Math.floor(Math.log2(Math.max(W,H)))+1,lvls=[];let al=false;
   for(let l=0;l<lv;l++){const cw=Math.max(4,W>>l),ch=Math.max(4,H>>l);c.width=cw;c.height=ch;x.clearRect(0,0,cw,ch);x.drawImage(im,0,0,cw,ch);
    const d=x.getImageData(0,0,cw,ch).data;if(!l)for(let i=3;i<d.length;i+=4)if(d[i]<250){al=true;break}lvls.push([cw,ch,d])}
   const parts=lvls.map(([cw,ch,d])=>{const b=dxtEnc(d,cw,ch,al);return[U([b.length]),b]}).flat(),n32=new Uint8Array(32),nm=rwName(t.name);
   for(let i=0;i<nm.length;i++)n32[i]=nm.charCodeAt(i);
   nat.push(ck(0x15,ck(1,U([8,0x1106]),n32,new Uint8Array(32),U([al?0x8300:0x8200,al?1:0]),new Uint8Array([W&255,W>>8,H&255,H>>8,16,lv,4,al?3:1]),...parts),E()))}
- return ck(0x16,ck(1,new Uint8Array([nat.length&255,nat.length>>8,0,0])),...nat,E())}
+ return ck(0x16,ck(1,new Uint8Array([nat.length&255,nat.length>>8,(window.TXD_DEV||0)&255,(window.TXD_DEV||0)>>8])),...nat,E())}
 $('#txe').onclick=async()=>{try{const b=await txdOut();saveBlob(new Blob([b],{type:'application/octet-stream'}),name+'.txd');toast('TXD tayyor')}catch(e){toast(e.message)}};
