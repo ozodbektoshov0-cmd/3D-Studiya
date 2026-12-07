@@ -215,6 +215,8 @@ Chiziqli|Linear|Линейная
 Ekspozitsiya|Exposure|Экспозиция
 Soya qoraligi|Shadow darkness|Тёмность тени
 Koordinata o’qlari|Coordinate axes|Оси координат
+Dummylarni ko’rsatish|Show dummies|Показывать dummy
+GTA dummy belgilari (to’q sariq oktaedrlar). O’chiq bo’lsa ular sahnada ko’rinmaydi, lekin Outliner’da qoladi va eksportga kiradi (DFF/YFT).|GTA dummy markers (orange octahedrons). When off they are hidden in the viewport but stay in the Outliner and are included in the export (DFF/YFT).|Маркеры GTA dummy (оранжевые октаэдры). Если выключено — скрыты в окне просмотра, но остаются в Outliner и попадают в экспорт (DFF/YFT).
 Kamera va tahrirlash|Camera and editing|Камера и правка
 Ko’rish burchagi (FOV)|Field of view (FOV)|Угол обзора (FOV)
 Kamera silliq to’xtashi|Smooth camera stop|Плавная остановка камеры

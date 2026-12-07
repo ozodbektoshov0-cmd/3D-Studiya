@@ -102,6 +102,7 @@ const sec=[
  {k:'shOn',t:'chk',l:'Soya',v:false,np:1,g:()=>sh,ap:v=>{if(v!=sh)$('#shd').click()}},
  {k:'shO',t:'rng',l:'Soya qoraligi',mn:5,mx:100,st:5,u:'%',v:35,ap:qual},
  {k:'gr',t:'chk',l:'Panjara',v:true,np:1,g:()=>grid.visible,ap:v=>{grid.visible=v;$('#grid').classList.toggle('on',grid.visible||axs.visible)}},
+ {k:'dum',t:'chk',l:'Dummylarni ko’rsatish',h:'GTA dummy belgilari (to’q sariq oktaedrlar). O’chiq bo’lsa ular sahnada ko’rinmaydi, lekin Outliner’da qoladi va eksportga kiradi (DFF/YFT).',v:false,ap:v=>{v?cam.layers.enable(1):cam.layers.disable(1)}},
  {k:'ax',t:'chk',l:'Koordinata o’qlari',v:true,np:1,g:()=>axs.visible,ap:v=>{axs.visible=v;$('#grid').classList.toggle('on',grid.visible||axs.visible)}}]],
 ['Studiya sahnasi',[
  {k:'sfl',t:'chk',l:'Studiya poli va halqa',h:'Model tagidagi studiya poli va halqa (uz-car-studio ko’rinishi). Model o’lchamiga moslashadi.',v:true,ap:v=>UZS.setFloor(v)},

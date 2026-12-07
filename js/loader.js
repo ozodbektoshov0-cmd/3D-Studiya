@@ -11,6 +11,18 @@ function texNames(o){o.traverse(m=>{if(!m.isMesh)return;[].concat(m.material).fo
  const n=texBase(t.userData&&(t.userData.src||t.userData.uri))||t.name||'';if(n)x.userData.tex=n})})}
 /*TN-end*/
 const LZ={"fbx":["FBXLoader.js"],"dae":["ColladaLoader.js"],"wrl":["chevrotain.min.js","VRMLLoader.js"],"vrml":["chevrotain.min.js","VRMLLoader.js"],"vtk":["VTKLoader.js"],"vtp":["VTKLoader.js"],"3mf":["3MFLoader.js"],"3ds":["TDSLoader.js"],"amf":["AMFLoader.js"],"lwo":["IFFParser.js","LWO2Parser.js","LWO3Parser.js","LWOLoader.js"],"pcd":["PCDLoader.js"],"vox":["VOXLoader.js"],"pmx":["mmdparser.min.js","MMDLoader.js"],"pmd":["mmdparser.min.js","MMDLoader.js"]};
+/* v0.0.87: buzuq nuqtalar (NaN yoki 1e6 dan katta koordinata) — ba’zi DFF/OBJ/FBX larda ishlatilmaydigan “axlat” uchlar bo’ladi (masalan 5.8e25).
+   Ular modelning chegara qutisini ulkan qilib yuboradi: kamera cheksiz uzoqqa ketadi (model ko’rinmaydi) va eksport qilingan fayl Blender’da
+   mikroskopik / ko’rinmas bo’lib qoladi. Bunday uch eng birinchi yaroqli uch o’rniga qo’yiladi (uchlar soni va tartibi o’zgarmaydi — DFF qayta yozish buzilmaydi). */
+function cleanBadVerts(o){let n=0;const LIM=1e6;
+ o.traverse(m=>{const g=m.isMesh&&m.geometry,a=g&&g.getAttribute&&g.getAttribute('position');if(!a||a.itemSize<3)return;
+  const c=a.count,bad=[];let gi=-1;
+  for(let i=0;i<c;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i);if(Math.abs(x)<LIM&&Math.abs(y)<LIM&&Math.abs(z)<LIM){if(gi<0)gi=i}else bad.push(i)}
+  if(!bad.length)return;
+  const gx=gi>=0?a.getX(gi):0,gy=gi>=0?a.getY(gi):0,gz=gi>=0?a.getZ(gi):0,nr=g.getAttribute('normal');
+  bad.forEach(i=>{a.setXYZ(i,gx,gy,gz);if(nr&&nr.itemSize>=3){const x=nr.getX(i),y=nr.getY(i),z=nr.getZ(i);if(!isFinite(x+y+z))nr.setXYZ(i,0,1,0)}});
+  a.needsUpdate=true;if(nr)nr.needsUpdate=true;g.boundingBox=null;g.boundingSphere=null;g.computeBoundingBox();g.computeBoundingSphere();n+=bad.length});
+ return n}
 async function load(f){
  const ext=f.name.split('.').pop().toLowerCase(),buf=/^(rpf|yft|ydr|ytd|wft|wdr|wtd)$/.test(ext)?null:await f.arrayBuffer(),M=()=>new THREE.MeshStandardMaterial({color:0xb0b8c4,side:2});let o;
  for(const n of LZ[ext]||[])await lazy('vendor/'+n);
@@ -42,6 +54,7 @@ async function load(f){
  else if(ext=='txd'){txd(buf);return}
  else throw Error('“.'+ext+'” formati hozircha qo’llanmaydi (YDD hozircha yo’q)');
  texNames(o);
+ {const nb=cleanBadVerts(o);if(nb)setTimeout(()=>toast('Buzuq nuqtalar tuzatildi: '+nb+' ta (juda katta/NaN koordinata) — kamera va eksport o’lchami to’g’rilandi'),600)}
  o.name=f.name.replace(/\.[^.]+$/,'');name=o.name;root.add(o);o.animations&&o.animations.length&&anim(o);$('#hint').style.display='none';refresh();fit(o);if(/^(yft|ydr|wft|wdr)$/.test(ext))missTex();
  if($('#hqimp')&&$('#hqimp').checked&&window.HQUpgrade){
   const imp=[];o.traverse(x=>{if(x.isMesh&&!x.userData.dummy)imp.push(x)});

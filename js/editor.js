@@ -43,7 +43,7 @@ function refresh(){applyTex();typeof sync=='function'&&sync();
  /* v0.0.86: pastki o’ng burchakdagi “N ta mesh · M uchburchak” / “Model ochilmagan.” olib tashlandi — o’sha sonlar chap tomondagi
     holat yorliqlarida (Obyektlar, Uchlar, Uchburchak) bor; “Model ochilmagan” esa ko’rish oynasidagi yo’riqnomada. #st faqat “Razmer” (#dm) joyi uchun qoldi. */
 }
-function fit(o){const b=new THREE.Box3().setFromObject(o||root);if(b.isEmpty())return;
+function fit(o){const b=new THREE.Box3();(o||root).traverse(m=>{if(m.isMesh&&!m.userData.dummy)b.expandByObject(m)});if(b.isEmpty())b.setFromObject(o||root);if(b.isEmpty())return;   /* v0.0.87: dummylar kamera o’lchamiga ta’sir qilmaydi */
  const c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3()).length()||1,
   fk=cam.fov>10?Math.tan(25*Math.PI/180)/Math.tan(cam.fov*Math.PI/360)*(typeof UZS!=='undefined'?UZS.aspectK():1):1;   /* ko’rish burchagi 50° dan farq qilsa ham model avvalgidek to’liq sig’adi; tik (telefon) ekranda esa yana uzoqroq */
  /* kamera modelning OLD tomonidan (old-o’ng 3/4, yuqoridan) qaraydi — old tomon uzview-front.js orqali aniqlanadi (aks holda orqasi bilan ko’rinardi) */

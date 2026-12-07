@@ -2,8 +2,9 @@
 var MS=new Set();
 const pick=()=>{const a=new Set(MS);sel&&a.add(sel);return[...a].filter(o=>o.isMesh)};
 const real=()=>pick().filter(o=>!o.userData.dummy);
-function mkDummy(name){const d=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshBasicMaterial({color:0xffa028,wireframe:true,depthTest:false}));d.userData.dummy=true;d.name=name||'dummy';d.renderOrder=8;return d}
-$('#dmy').onclick=()=>{const n=prompt('Dummy nomi (masalan wheel_lf_dummy)','dummy');if(!n)return;const d=mkDummy(n);if(sel)new THREE.Box3().setFromObject(sel).getCenter(d.position);add(d)};
+(function(){const p=THREE.Raycaster.prototype,o=p.setFromCamera;p.setFromCamera=function(c,k){o.call(this,c,k);if(k&&k.layers)this.layers.mask=k.layers.mask}})();   /* dummylar yoqilganda ularni sichqoncha bilan tanlash mumkin */
+function mkDummy(name){const d=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshBasicMaterial({color:0xffa028,wireframe:true,depthTest:false}));d.userData.dummy=true;d.layers.set(1);d.name=name||'dummy';d.renderOrder=8;return d}   /* v0.0.87: dummy 1-qatlamda — kamera uni faqat Sozlamalar → “Dummylarni ko’rsatish” yoqilganda ko’radi */
+$('#dmy').onclick=()=>{const n=prompt('Dummy nomi (masalan wheel_lf_dummy)','dummy');if(!n)return;const d=mkDummy(n);if(sel)new THREE.Box3().setFromObject(sel).getCenter(d.position);add(d);if(!(cam.layers.mask&2))toast('Dummy yaratildi (ko’rinmaydi). Ko’rish: Sozlamalar → Dummylarni ko’rsatish')};
 
 /* poligon kamaytirish (vertex klasterlash, UV va materiallar saqlanadi) */
 function decimate(m,ratio){

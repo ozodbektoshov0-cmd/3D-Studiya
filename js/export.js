@@ -36,6 +36,7 @@ function rootFlat(){
 /* ---- eksport ---- */
 $('#ex').onclick=()=>{
  if(!meshes().length)return toast('Avval model oching');
+ try{cleanBadVerts(root)}catch(e){}   /* v0.0.87: eski sahnadagi buzuq nuqtalar eksport o’lchamini buzmasin */
  if($('#onlysel')&&$('#onlysel').checked&&!pick().length)return toast('“Faqat tanlanganlar”: avval obyekt tanlang');
  if(/^(gta-car|gta5-car|gta-obj|col|ide|ipl)$/.test($('#fmt').value)&&!window._gp)return gtaAsk($('#fmt').value).then(v=>{if(v){window._gp=v;try{$('#ex').click()}finally{window._gp=null}}});
  const P=window._gp||null;
