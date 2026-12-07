@@ -2,6 +2,10 @@
 
 Brauzerda ishlaydigan 3D ko’rish, tahrirlash va konvertatsiya sayti. Server kerak emas.
 
+## v0.0.87 — import qilingan model ko’rinmasligi tuzatildi, dummylar Sozlamalarga o’tkazildi
+1. **Model ko’rinmay qolishi (Lacetti DFF) tuzatildi.** Faylda ishlatilmaydigan buzuq uchlar bor edi (koordinata ≈ 5.8e25, NaN ga o’xshash “axlat”). Ular chegara qutisini ulkan qilib yuborar, shuning uchun kamera cheksiz uzoqqa ketib model ko’rinmasdi va GLB/OBJ/FBX ga eksport qilingan model Blender / ZModeler’da ham ko’rinmasdi. Endi import paytida (va eksport oldidan) bunday uchlar avtomatik tuzatiladi (`cleanBadVerts`, js/loader.js): uchlar soni va tartibi o’zgarmaydi, ekranda “Buzuq nuqtalar tuzatildi” xabari chiqadi.
+2. **Dummylar endi sahnada ko’rinmaydi.** Ko’rsatish: **Sozlamalar → Yoritish va ko’rinish → “Dummylarni ko’rsatish”** (standart: o’chiq). Dummylar Outliner’da qoladi, DFF/YFT eksportiga kiradi; yoqilganda ularni sichqoncha bilan tanlash ham mumkin. Kamerani moslash (`fit`) dummylarni hisobga olmaydi.
+
 ## v0.0.86 — takroriy tugmalar olib tashlandi, DFF eksportida rang va BinMesh tuzatildi
 1. **Takroriy boshqaruvlar olib tashlandi — har bir vazifa faqat bitta joyda.**
    - Yuqori paneldagi **Old / O’ng / Yuqori** tugmalari olib tashlandi: ko’rish oynasi pastidagi dockda Old / Orqa / Chap / O’ng / Yuqori / Pastdan bor. **Numpad 1 / 3 / 7** ham shu dock ko’rinishlarini (modelning old / o’ng / yuqori tomoni) ochadi.
