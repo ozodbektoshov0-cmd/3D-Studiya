@@ -1,0 +1,84 @@
+/* ---- UZ Car Studio 3D viewport → 3D Studiya (5/5): pastki panel, sarlavha yorlig’i, kontekst qoplamasi ----
+   Manba: components/BottomDock.tsx, App.tsx (Vehicle Title Tag), Viewport3D.tsx (context lost). Tailwind sinflari qo’lda CSS ga o’tkazilgan;
+   o’lchamlar, ranglar, oraliqlar manbadagi bilan bir xil. Host (style.css / simple.css) umumiy button uslublari `all:unset` bilan tozalanadi. */
+
+.uzv-dock,.uzv-tag,.uzv-ctx{
+ font-family:"Plus Jakarta Sans","Outfit","Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;
+ line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;box-sizing:border-box;text-align:start;letter-spacing:normal;text-transform:none
+}
+.uzv-dock *,.uzv-tag *,.uzv-ctx *{box-sizing:border-box}
+
+/* ----- pastki panel (BottomDock) ----- */
+.uzv-dock{pointer-events:none;position:absolute;bottom:12px;left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:center;padding:0 8px}
+.uzv-dock button{
+ all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0;
+ font-family:inherit;font-size:11px;line-height:1.5;font-weight:500;border-radius:4px;
+ transition-property:color,background-color,border-color,outline-color;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s;
+ -webkit-tap-highlight-color:transparent
+}
+.uzv-dock button:focus-visible{outline:-webkit-focus-ring-color auto 1px}
+.uzv-dock .uzv-zen{
+ pointer-events:auto;margin-bottom:6px;gap:4px;border:1px solid rgba(255,255,255,.1);border-radius:4px 4px 0 0;
+ background:rgba(34,34,34,.95);padding:4px 12px;color:#aaa
+}
+.uzv-dock .uzv-zen:hover{color:#fff;background:rgba(34,34,34,.95)}
+.uzv-dock .uzv-zen .uzv-ic{color:#ff9f24}
+.uzv-bar{
+ pointer-events:auto;max-width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(34,34,34,.95);
+ padding:6px 8px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px
+}
+.uzv-grp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+@media (min-width:640px){.uzv-grp{border-inline-end:1px solid rgba(255,255,255,.1);padding-inline-end:6px}}
+.uzv-dock .uzv-b{padding:4px 8px;background:#292929;color:#ccc}
+.uzv-dock .uzv-b:hover{color:#fff}
+.uzv-dock .uzv-cam:hover{background:#ff9f24;color:#171717}
+.uzv-dock .uzv-b.uzv-ic-b{gap:4px}
+.uzv-dock .uzv-b.on,.uzv-dock .uzv-b.on:hover{background:#ff9f24;color:#171717}
+.uzv-dock .uzv-shot{padding:4px 10px;background:#ff9f24;color:#171717;font-weight:600;gap:4px}
+.uzv-dock .uzv-shot:hover{background:#ffb14a;color:#171717}
+.uzv-ic{display:block;flex:none;vertical-align:middle}
+.uzv-ic.s12{width:12px;height:12px}
+.uzv-ic.s14{width:14px;height:14px}
+.uzv-dock[data-zen="1"] .uzv-bar{display:none}
+
+/* ----- avtomobil nomi yorlig’i (Vehicle Title Tag): host sarlavha qatori va #vlb ostida ----- */
+.uzv-tag{pointer-events:none;position:absolute;top:var(--uzv-tag-top,86px);inset-inline-start:12px;z-index:20;display:none}
+@media (min-width:640px){.uzv-tag{display:block}}
+.uzv-tag p{margin:0;padding:0}
+.uzv-tag .uzv-t1{font-size:12px;line-height:1.3333;font-weight:600;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}
+.uzv-tag .uzv-t2{font-size:11px;color:#aaa;font-variant-numeric:tabular-nums}
+/* yorug’ fon (Kunduzgi, Quyoshli…) da yozuv yo’qolib qolmasin */
+.uzv-tag p{text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 1px rgba(0,0,0,.55)}
+.uzv-tag[hidden]{display:none!important}
+@media (pointer:coarse){.uzv-tag{--uzv-tag-top:90px}}
+
+/* ----- WebGL kontekst yo’qolsa (Viewport3D: contextLost) ----- */
+.uzv-ctx{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(23,23,23,.9);padding:24px;text-align:center}
+.uzv-ctx[hidden]{display:none}
+.uzv-ctx .uzv-ctx-b{max-width:24rem;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#222;padding:20px}
+.uzv-ctx p{margin:0}
+.uzv-ctx .uzv-c1{font-size:14px;line-height:1.4286;font-weight:500;color:#fff}
+.uzv-ctx .uzv-c2{margin-top:4px;font-size:12px;line-height:1.3333;color:#aaa}
+
+/* ----- “Yashirish” (Zen) rejimi: host paneli, menyu va yordamchi tugmalar yashiriladi; faqat ko’rinish va panel qoladi ----- */
+body.uzv-zen header,body.uzv-zen #ws,body.uzv-zen #lt,body.uzv-zen aside,body.uzv-zen #tlb,body.uzv-zen footer,
+body.uzv-zen #vhd,body.uzv-zen #vlb,body.uzv-zen #gz,body.uzv-zen #hint,body.uzv-zen .uzv-tag{display:none!important}
+body.game .uzv-dock,body.game .uzv-tag,body.game .uzv-ctx{display:none!important}
+
+/* ----- bo’sh sahnadagi eslatma kartasi: studiya ko’rinib tursin uchun ixcham “tabletka” ----- */
+#hint{align-items:flex-start;padding:52px 12px 0}
+#hint .hcard{flex-direction:row;gap:10px;padding:7px 16px;border-radius:999px;max-width:calc(100% - 24px)}
+#hint .hic{width:18px;height:18px;margin:0;flex:none}
+#hint b{font-size:12.5px;white-space:nowrap}
+#hint p{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint small{display:none}
+@media (max-width:760px){#hint p{display:none}}
+@media (max-width:900px){#hint{padding-top:160px}}   /* tor ekranda “Erkin · Perspektiva” yorlig’i va model nomi bilan ustma-ust tushmasin */
+@media (max-width:639px){#hint{padding-top:92px}}   /* model nomi (.uzv-tag) bu kenglikda yashirin */
+
+/* ----- telefon (yotiq ekran): Sozlamalar oynasi o’ng tomonga yopishadi, sahna chapda ochiq qoladi — yoritish rejimi va slayderlar
+   o’zgarishi darhol ko’rinadi (avval oyna ekranning deyarli hammasini yopib, o’zgarishni ko’rib bo’lmasdi) ----- */
+@media (max-height:520px) and (orientation:landscape){
+ #sp[open]{margin:0 0 0 auto;width:min(400px,52vw);max-width:none;height:100dvh;max-height:100dvh;border-radius:0}
+ #sp::backdrop{background:transparent}
+}

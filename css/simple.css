@@ -99,6 +99,10 @@ header .hb svg.ic,#gbtn svg.ic{width:15px;height:15px;stroke-width:1.75;flex:non
 #vh>*:hover{background:var(--rh);color:#fff}
 #vh button.on{background:var(--ac);color:var(--on);font-weight:600}
 #vh:not(.adv):not(.em) :is(#msel,#selall,#bsel,#xray,#snap){display:none}
+/* v0.0.86: Edit rejimi chapdagi “Obyekt rejimi” ro’yxati (va Tab) orqali — bu tugma u bilan bir xil edi. Element qoladi: boshqa modullar holatini shundan o’qiydi */
+#vh #edit{display:none}
+/* “O’lchash” — chap asboblar panelidagi #tmsr tugmasi bilan bir xil; menyudagi nusxasi yashirin (panel uni bosib ishlatadi) */
+#msr{display:none!important}
 #vmore{display:inline-grid;place-items:center;padding:0 8px!important;min-width:30px}
 #vmore svg{width:16px;height:16px}
 #vlb{
@@ -162,6 +166,7 @@ footer{background:var(--hd);border-top:1px solid var(--hl);padding:4px 10px;font
 #chips span b{color:var(--tx)}
 #chips span:nth-child(n+4){display:none}
 #st{flex:1 1 auto;min-width:0;text-align:right;color:var(--mt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#st:empty{display:none}
 #toast{background:rgba(19,22,29,0.95);backdrop-filter:blur(10px);border:1px solid var(--hl2);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,0.68)}
 
 /* ---------- dialoglar ---------- */
@@ -263,8 +268,7 @@ body.compact #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
  body.drawer.compact #lt .ts{width:26px;height:1px;margin:4px 0}
  #gz{display:none}
  #hint .hcard{padding:14px 16px;max-width:calc(100vw - 32px)}
- #chips span{padding-right:6px}
- #chips span:nth-child(n+2){display:none}
+ #chips span{padding-right:6px}   /* v0.0.86: tor ekranda ham 3 ta (Obyektlar, Uchlar, Uchburchak) ko’rinadi — avval faqat 1 tasi, qolgan joyni takroriy #st yozuvi egallardi */
 }
 
 /* v0.0.59: outliner daraxti va ko’p tanlash paneli */
