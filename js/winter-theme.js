@@ -17,7 +17,7 @@ if(!reduceMotion){
   requestAnimationFrame(()=>{
    document.body.classList.add('wn-assemble');
    document.body.classList.remove('wn-boot');
-   setTimeout(()=>document.body.classList.remove('wn-assemble'),1650);
+   setTimeout(()=>document.body.classList.remove('wn-assemble'),950);
   });
  });
 }
@@ -57,9 +57,8 @@ function ensureAudio(){
 
 /* Tugmalar uchun nozik qishgi qo'ng'iroqcha ovozi */
 function playClickSfx(){
- if(!audioState.enabled)return;
- const ctx=ensureAudio();
- if(!ctx||ctx.state!=='running')return;
+ if(!audioState.enabled||!audioState.ctx||audioState.ctx.state!=='running')return;
+ const ctx=audioState.ctx;
  try{
   const now=ctx.currentTime;
   const freqs=[1046.5,1318.5,1568.0];
@@ -207,8 +206,9 @@ if(hd){
 }
 
 /* Birinchi bosishda musiqa ohista boshlanadi */
-const unlockAudio=()=>{
+const unlockAudio=e=>{
  if(audioState.started)return;
+ if(e&&e.target&&e.target.closest&&e.target.closest('#wn-snd')){audioState.started=true;return}
  audioState.started=true;
  if(audioState.enabled){
   ensureAudio();
@@ -218,12 +218,13 @@ const unlockAudio=()=>{
 document.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
 document.addEventListener('keydown',unlockAudio,{once:true,passive:true});
 
-/* Barcha tugmalar bosilganda nozik qishgi ovoz */
+/* Barcha tugmalar bosilganda nozik qishgi ovoz (bloklamaydigan bubble fazasi) */
 document.addEventListener('click',e=>{
+ if(!audioState.enabled||!audioState.ctx||audioState.ctx.state!=='running')return;
  const target=e.target&&e.target.closest&&e.target.closest('button,summary,#langsel');
  if(!target||target.id==='wn-snd')return;
  playClickSfx();
-},true);
+},false);
 
 /* ---------- 3) UI bezaklari: Header chiroqlari, sumalaklar, qor qoplamasi ---------- */
 function mountChromeFx(){
@@ -314,26 +315,27 @@ function plowSvg(bodyColor){
   `</svg>`;
 }
 
+const CHIP_POOL_SIZE=14;
 const fallingChips=[];
+for(let i=0;i<CHIP_POOL_SIZE;i++){
+ const el=document.createElement('div');
+ el.className='wn-fall-chip';
+ document.body.appendChild(el);
+ fallingChips.push({el,active:false,x:0,y:0,vx:0,vy:0,life:0,maxLife:1});
+}
 function spawnFallingSnow(x,y,count,vxBase){
- for(let i=0;i<count;i++){
-  const el=document.createElement('div');
-  el.className='wn-fall-chip';
-  const sz=4+Math.random()*5.5;
-  el.style.width=sz+'px';
-  el.style.height=sz+'px';
-  el.style.left=x+'px';
-  el.style.top=y+'px';
-  document.body.appendChild(el);
-  fallingChips.push({
-   el,
-   x:x+(Math.random()-0.5)*14,
-   y:y+(Math.random()-0.5)*6,
-   vx:(vxBase||0)+(Math.random()-0.5)*58,
-   vy:-24-Math.random()*42,
-   life:0,
-   maxLife:0.95+Math.random()*0.65
-  });
+ let spawned=0;
+ for(let i=0;i<fallingChips.length&&spawned<count;i++){
+  const c=fallingChips[i];
+  if(c.active)continue;
+  c.active=true;
+  c.x=x+(Math.random()-0.5)*14;
+  c.y=y+(Math.random()-0.5)*4;
+  c.vx=(vxBase||0)+(Math.random()-0.5)*52;
+  c.vy=-22-Math.random()*36;
+  c.life=0;
+  c.maxLife=0.85+Math.random()*0.45;
+  spawned++;
  }
 }
 
@@ -356,105 +358,117 @@ function createSnowLane(hostSel,opts){
 
  return {
   host,lane,drift,plow,
-  dir:opts.dir||1,       /* +1: chapdan o'ngga, -1: o'ngdan chapga */
-  maxH:opts.maxH||9.5,
-  snow:0.22,
-  phase:'idle',          /* idle -> plow -> cascade -> back */
+  dir:opts.dir||1,
+  snow:0.25,
+  phase:'idle',
   p:0,
-  waitT:opts.initialDelay||0,
+  waitT:0,
   chipAcc:0,
-  rate:opts.rate||0.068
+  rate:opts.rate||0.068,
+  w:240,left:0,top:0,right:240,
+  lastSnowShown:-1
  };
 }
 
-const laneDock=createSnowLane('.uzv-bar',{dir:1,color:'#e3473c',maxH:10,rate:0.072,initialDelay:0});
-const laneOl=createSnowLane('#ol',{dir:-1,color:'#f08c28',maxH:9,rate:0.058,extraClass:'wn-lane-ol',initialDelay:0});
+const laneDock=createSnowLane('.uzv-bar',{dir:1,color:'#e3473c',rate:0.07});
+const laneOl=createSnowLane('#ol',{dir:-1,color:'#f08c28',rate:0.056,extraClass:'wn-lane-ol'});
 if(laneDock)snowLanes.push(laneDock);
 if(laneOl)snowLanes.push(laneOl);
 
+function refreshLaneRects(){
+ for(let i=0;i<snowLanes.length;i++){
+  const ln=snowLanes[i];
+  const r=ln.lane.getBoundingClientRect();
+  ln.w=Math.max(80,r.width||240);
+  ln.left=r.left;ln.top=r.top;ln.right=r.right;
+ }
+}
+refreshLaneRects();
+window.addEventListener('resize',refreshLaneRects);
+
 function updateLanes(dt){
  const inGame=document.body.classList.contains('game');
- snowLanes.forEach(ln=>{
-  ln.lane.style.display=inGame?'none':'';
-  if(inGame)return;
-  const w=Math.max(80,ln.host.clientWidth||240);
+ for(let i=0;i<snowLanes.length;i++){
+  const ln=snowLanes[i];
+  if(inGame){ln.lane.style.display='none';continue}
+  if(ln.lane.style.display==='none')ln.lane.style.display='';
+  const w=ln.w||240;
   const parkLeft=ln.dir>0?-4:w-30;
   const endLeft=ln.dir>0?w-30:-4;
 
   if(ln.phase==='idle'){
    ln.snow=Math.min(1,ln.snow+dt*ln.rate);
-   ln.drift.style.height=(ln.snow*ln.maxH).toFixed(2)+'px';
-   ln.drift.style.clipPath='inset(0 0 0 0)';
-   ln.drift.style.opacity=ln.snow>0.04?'1':'0';
-   ln.plow.style.transform=`translateX(${parkLeft}px)`;
-   ln.plow.classList.toggle('dir-l',ln.dir<0);
+   if(Math.abs(ln.snow-ln.lastSnowShown)>0.025){
+    ln.lastSnowShown=ln.snow;
+    ln.drift.style.transformOrigin='bottom center';
+    ln.drift.style.transform=`scaleY(${ln.snow.toFixed(2)})`;
+    ln.drift.style.opacity=ln.snow>0.04?'1':'0';
+   }
+   if(ln.p===0){
+    ln.p=-1;
+    ln.plow.style.transform=`translate3d(${parkLeft}px,0,0)`;
+    ln.plow.classList.toggle('dir-l',ln.dir<0);
+   }
    if(ln.snow>=0.98){
     ln.waitT+=dt;
     if(ln.waitT>1.1){
      ln.waitT=0;ln.phase='plow';ln.p=0;
+     refreshLaneRects();
      playSnowSweepSfx();
     }
    }
   }else if(ln.phase==='plow'){
-   ln.p=Math.min(1,ln.p+dt*0.36);
+   ln.p=Math.min(1,ln.p+dt*0.38);
    const ease=ln.p<0.5?2*ln.p*ln.p:1-Math.pow(-2*ln.p+2,2)/2;
    const x=parkLeft+(endLeft-parkLeft)*ease;
-   ln.plow.classList.toggle('dir-l',ln.dir<0);
-   ln.plow.style.transform=`translateX(${x.toFixed(1)}px)`;
-   const pct=Math.max(0,Math.min(100,ease*100));
-   ln.drift.style.clipPath=ln.dir>0
-    ?`inset(0 0 0 ${pct.toFixed(1)}%)`
-    :`inset(0 ${pct.toFixed(1)}% 0 0)`;
-   /* Pichog'i oldidan uchayotgan va pastga tushayotgan qor parchalari */
+   ln.plow.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
+   const rem=Math.max(0,1-ease);
+   ln.drift.style.transformOrigin=ln.dir>0?'bottom right':'bottom left';
+   ln.drift.style.transform=`scaleX(${rem.toFixed(3)}) scaleY(1)`;
    ln.chipAcc+=dt;
-   if(ln.chipAcc>0.08){
+   if(ln.chipAcc>0.14){
     ln.chipAcc=0;
-    const rect=ln.lane.getBoundingClientRect();
-    const bladeX=rect.left+x+(ln.dir>0?32:2);
-    spawnFallingSnow(bladeX,rect.top+8,2,ln.dir*36);
+    spawnFallingSnow(ln.left+x+(ln.dir>0?32:2),ln.top+8,1,ln.dir*34);
    }
    if(ln.p>=1){
-    ln.phase='cascade';ln.p=0;ln.snow=0;
-    ln.drift.style.height='0px';
+    ln.phase='cascade';ln.p=0;ln.snow=0;ln.lastSnowShown=-1;
     ln.drift.style.opacity='0';
-    const rect=ln.lane.getBoundingClientRect();
-    const edgeX=ln.dir>0?rect.right-12:rect.left+12;
-    spawnFallingSnow(edgeX,rect.top+10,14,ln.dir*24);
+    spawnFallingSnow(ln.dir>0?ln.right-12:ln.left+12,ln.top+8,8,ln.dir*24);
    }
   }else if(ln.phase==='cascade'){
    ln.p+=dt;
-   if(ln.p>0.65){ln.phase='back';ln.p=0}
+   if(ln.p>0.55){ln.phase='back';ln.p=0;ln.plow.classList.toggle('dir-l',ln.dir>0)}
   }else if(ln.phase==='back'){
-   ln.p=Math.min(1,ln.p+dt*0.52);
+   ln.p=Math.min(1,ln.p+dt*0.56);
    const ease=1-Math.pow(1-ln.p,3);
    const x=endLeft+(parkLeft-endLeft)*ease;
-   ln.plow.classList.toggle('dir-l',ln.dir>0);
-   ln.plow.style.transform=`translateX(${x.toFixed(1)}px)`;
+   ln.plow.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
    if(ln.p>=1){
-    ln.phase='idle';ln.p=0;ln.snow=0.05;
+    ln.phase='idle';ln.p=0;ln.snow=0.06;ln.lastSnowShown=-1;
     ln.plow.classList.toggle('dir-l',ln.dir<0);
    }
   }
- });
+ }
 
- /* Pastga tushayotgan qor bo'lakchalari fizikasi */
- for(let i=fallingChips.length-1;i>=0;i--){
+ for(let i=0;i<fallingChips.length;i++){
   const c=fallingChips[i];
+  if(!c.active)continue;
   c.life+=dt;
   c.vy+=165*dt;
   c.x+=c.vx*dt;
   c.y+=c.vy*dt;
   const k=Math.max(0,1-c.life/c.maxLife);
-  c.el.style.transform=`translate(${(c.x-parseFloat(c.el.style.left)).toFixed(1)}px,${(c.y-parseFloat(c.el.style.top)).toFixed(1)}px) scale(${(0.55+k*0.55).toFixed(2)})`;
-  c.el.style.opacity=(k*0.92).toFixed(2);
   if(c.life>=c.maxLife){
-   c.el.remove();
-   fallingChips.splice(i,1);
+   c.active=false;
+   c.el.style.opacity='0';
+  }else{
+   c.el.style.transform=`translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0)`;
+   c.el.style.opacity=(k*0.9).toFixed(2);
   }
  }
 }
 
-/* ---------- 5) UI ustida qor yog'ishi kanvasi (#wn-snow-canvas) ---------- */
+/* ---------- 5) Yengil UI qor yog'ishi kanvasi (~30 FPS) ---------- */
 const sCv=document.createElement('canvas');
 sCv.id='wn-snow-canvas';
 sCv.className='wn-chrome-fx';
@@ -465,40 +479,41 @@ let sw=window.innerWidth||1280,sh=window.innerHeight||720;
 const uiFlakes=[];
 function resizeSnowCv(){
  sw=window.innerWidth||1280;sh=window.innerHeight||720;
- const dpr=Math.min(window.devicePixelRatio||1,1.5);
- sCv.width=Math.round(sw*dpr);sCv.height=Math.round(sh*dpr);
- sCtx.setTransform(dpr,0,0,dpr,0,0);
+ sCv.width=sw;sCv.height=sh;
 }
 resizeSnowCv();
 window.addEventListener('resize',resizeSnowCv);
-for(let i=0;i<72;i++){
+for(let i=0;i<36;i++){
  uiFlakes.push({
   x:Math.random()*sw,y:Math.random()*sh,
-  r:1.2+Math.random()*2.8,
-  vy:24+Math.random()*44,
-  sway:0.4+Math.random()*1.1,
+  r:1.4+Math.random()*2.3,
+  vy:24+Math.random()*38,
+  sway:0.5+Math.random()*0.9,
   ph:Math.random()*Math.PI*2,
-  a:0.32+Math.random()*0.52
+  a:0.32+Math.random()*0.48
  });
 }
-let uiTime=0,lastUiT=performance.now();
+let uiTime=0,uiAcc=0,lastUiT=performance.now();
 function uiLoop(now){
  requestAnimationFrame(uiLoop);
  const dt=Math.min(0.05,(now-lastUiT)/1000);lastUiT=now;
- uiTime+=dt;
+ uiAcc+=dt;
+ if(uiAcc<0.033)return;
+ const step=uiAcc;uiAcc=0;
+ uiTime+=step;
  if(!document.body.classList.contains('game')){
   sCtx.clearRect(0,0,sw,sh);
+  sCtx.fillStyle='rgba(242,249,255,0.72)';
   for(let i=0;i<uiFlakes.length;i++){
    const f=uiFlakes[i];
-   f.y+=f.vy*dt;
-   f.x+=Math.sin(uiTime*f.sway+f.ph)*18*dt;
-   if(f.y>sh+8){f.y=-8;f.x=Math.random()*sw}
-   if(f.x<-8)f.x=sw+8;if(f.x>sw+8)f.x=-8;
-   sCtx.fillStyle=`rgba(242,249,255,${f.a.toFixed(2)})`;
+   f.y+=f.vy*step;
+   f.x+=Math.sin(uiTime*f.sway+f.ph)*16*step;
+   if(f.y>sh+6){f.y=-6;f.x=Math.random()*sw}
+   if(f.x<-6)f.x=sw+6;if(f.x>sw+6)f.x=-6;
    sCtx.beginPath();sCtx.arc(f.x,f.y,f.r,0,Math.PI*2);sCtx.fill();
   }
  }
- updateLanes(dt);
+ updateLanes(step);
 }
 requestAnimationFrame(uiLoop);
 
@@ -638,8 +653,8 @@ winterWorld.name='winter_sky_world';
 winterWorld.add(skyDome,stars);
 S.add(winterWorld);
 
-/* 3D yog'ayotgan qor parchalari */
-const flakeCount=650;
+/* 3D yog'ayotgan qor parchalari (yengil) */
+const flakeCount=240;
 const flakePos=new Float32Array(flakeCount*3);
 const flakeSpeed=new Float32Array(flakeCount);
 const flakePhase=new Float32Array(flakeCount);
@@ -841,7 +856,7 @@ function buildModelSnow(initialLevel){
  });
  if(!totalTris)return 0;
 
- const MAX_TRIS=26000;
+ const MAX_TRIS=10000;
  const stride=totalTris>MAX_TRIS?Math.ceil(totalTris/MAX_TRIS):1;
 
  const baseArr=[],liftArr=[],normArr=[],uvArr=[];
@@ -923,14 +938,13 @@ function buildModelSnow(initialLevel){
 function applySnowLevel(lv){
  if(!snowState.mesh||!snowState.basePos||!snowState.liftVec)return;
  lv=Math.max(0,Math.min(1,lv));
- if(Math.abs(lv-snowState.builtLevel)<0.015)return;
+ if(snowState.builtLevel>=0&&lv<1&&Math.abs(lv-snowState.builtLevel)<0.14)return;
  snowState.builtLevel=lv;
  const pos=snowState.mesh.geometry.getAttribute('position').array;
  const b=snowState.basePos,d=snowState.liftVec;
- const factor=0.12+lv*0.88;
+ const factor=0.14+lv*0.86;
  for(let i=0;i<pos.length;i++)pos[i]=b[i]+d[i]*factor;
  snowState.mesh.geometry.getAttribute('position').needsUpdate=true;
- snowState.mesh.geometry.computeBoundingSphere();
 }
 
 /* Fayl menyusiga "Model ustidagi qor" va "Qori bilan eksport" katakchalari */
