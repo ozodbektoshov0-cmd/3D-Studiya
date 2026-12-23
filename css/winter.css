@@ -1,0 +1,643 @@
+/* ---- Qish / Yangi yil mavzusi: muzlagan shisha UI, qor qoplamasi, sumalaklar va iliq chiroqlar ---- */
+:root{
+ --wn-glass:rgba(16,29,48,0.68);
+ --wn-glass-strong:rgba(13,24,40,0.78);
+ --wn-inset:rgba(9,18,31,0.58);
+ --wn-hover:rgba(135,192,255,0.16);
+ --wn-border:rgba(176,218,255,0.22);
+ --wn-border-hi:rgba(230,245,255,0.44);
+ --wn-ice:#54a4ff;
+ --wn-ice-deep:#2566b8;
+ --wn-ice-glow:rgba(84,164,255,0.42);
+ --wn-warm:#ffd27d;
+ --wn-warm-deep:#ff9f2e;
+ --wn-tx:#f0f6ff;
+ --wn-mt:#a8bfd9;
+ --wn-snow:rgba(241,248,255,0.92);
+ --bg:#0d1a2c;
+ --pn:rgba(16,29,48,0.68);
+ --hd:rgba(13,24,40,0.76);
+ --ip:rgba(28,48,76,0.66);
+ --fd:rgba(9,18,31,0.58);
+ --fh:rgba(46,74,112,0.72);
+ --bd:rgba(176,218,255,0.2);
+ --tx:#f0f6ff;
+ --mt:#a8bfd9;
+ --ln:rgba(164,208,250,0.2);
+ --hl:rgba(195,228,255,0.2);
+ --hl2:rgba(225,244,255,0.34);
+ --sel:rgba(72,148,240,0.28);
+ --rw:rgba(18,34,56,0.52);
+ --rh:rgba(92,152,222,0.2);
+}
+
+/* ---------- umumiy muzlagan fon va hoshiya ---------- */
+html,body{
+ background:radial-gradient(ellipse at 50% 25%,#1b304d 0%,#0f1e34 55%,#091322 100%)!important;
+ color:var(--wn-tx);
+}
+#app{
+ position:relative;
+ background:transparent;
+ isolation:isolate;
+}
+/* Oynaning chetlarida yengil sovuq qirov ramkasi (bosishga xalaqit bermaydi) */
+#app::after{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:40;
+ box-shadow:
+  inset 0 0 28px rgba(190,226,255,0.22),
+  inset 0 0 4px rgba(235,247,255,0.45);
+}
+body.game #app::after,
+body.game .wn-chrome-fx{
+ display:none!important;
+}
+
+/* ---------- yuqori panel (header) ---------- */
+header{
+ background:linear-gradient(180deg,rgba(24,42,68,0.86) 0%,rgba(14,27,45,0.8) 100%)!important;
+ backdrop-filter:blur(16px) saturate(140%);
+ -webkit-backdrop-filter:blur(16px) saturate(140%);
+ border-bottom:1px solid var(--wn-border)!important;
+ box-shadow:
+  inset 0 1px 0 rgba(236,247,255,0.38),
+  0 6px 24px rgba(4,10,20,0.45);
+ position:relative;
+ z-index:35;
+}
+/* Yuqori qor chizig'i */
+header::before{
+ content:"";
+ position:absolute;
+ left:0;right:0;top:0;height:2px;
+ pointer-events:none;
+ background:linear-gradient(90deg,
+  rgba(240,248,255,0.85) 0%,rgba(220,238,255,0.5) 14%,
+  rgba(246,251,255,0.9) 30%,rgba(215,235,255,0.45) 48%,
+  rgba(246,251,255,0.9) 66%,rgba(220,238,255,0.55) 84%,
+  rgba(242,249,255,0.88) 100%);
+ opacity:0.85;
+}
+.logo{
+ color:#f4f9ff!important;
+ text-shadow:0 1px 10px rgba(120,185,255,0.4);
+}
+.logo svg{
+ color:#7cc2ff!important;
+ filter:drop-shadow(0 0 6px rgba(110,185,255,0.55));
+}
+.logo small{color:#a8c3df!important;opacity:0.78!important}
+details.mn summary,header .hb{
+ color:#e4effc!important;
+ text-shadow:0 1px 2px rgba(0,0,0,0.35);
+}
+details.mn summary:hover,header .hb:hover{
+ background:var(--wn-hover)!important;
+ color:#fff!important;
+}
+details.mn[open]>summary{
+ background:rgba(70,130,205,0.28)!important;
+ color:#fff!important;
+ box-shadow:inset 0 0 0 1px rgba(190,226,255,0.32);
+}
+details.mn>div{
+ background:rgba(15,28,46,0.9)!important;
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ border:1px solid rgba(190,226,255,0.28)!important;
+ box-shadow:0 20px 50px rgba(2,8,18,0.72),inset 0 1px 0 rgba(235,247,255,0.35)!important;
+}
+details.mn button,.it{color:#e2eeff!important}
+details.mn button:hover,.it:hover{background:rgba(110,175,245,0.22)!important;color:#fff!important}
+details.mn button.pri{
+ background:linear-gradient(180deg,#5daeff 0%,#2869ba 100%)!important;
+ color:#f7fbff!important;
+ border:1px solid rgba(200,232,255,0.45)!important;
+}
+#langsel{
+ background:rgba(24,43,69,0.7)!important;
+ border:1px solid rgba(185,222,255,0.28)!important;
+ color:#eef6ff!important;
+ backdrop-filter:blur(10px);
+}
+#langsel:hover{
+ border-color:rgba(215,240,255,0.48)!important;
+ background:rgba(38,66,104,0.82)!important;
+}
+#langsel option{background:#12233b;color:#eef6ff}
+#aibtn{
+ background:rgba(28,48,76,0.68)!important;
+ border:1px solid rgba(185,224,255,0.28)!important;
+ color:#eef6ff!important;
+}
+#aibtn .ai-star{
+ color:#ffd27d!important;
+ filter:drop-shadow(0 0 5px rgba(255,204,102,0.55));
+}
+#aibtn.on{
+ background:linear-gradient(180deg,#5daeff 0%,#2869ba 100%)!important;
+ color:#fff!important;
+ border-color:rgba(215,240,255,0.55)!important;
+}
+#aibtn.on .ai-star{color:#fff!important}
+#gbtn{
+ background:linear-gradient(180deg,rgba(78,150,235,0.68) 0%,rgba(38,94,166,0.78) 100%)!important;
+ color:#f5faff!important;
+ border:1px solid rgba(196,230,255,0.45)!important;
+ box-shadow:0 2px 12px rgba(56,138,238,0.28),inset 0 1px 0 rgba(255,255,255,0.3)!important;
+}
+#gbtn:hover{filter:brightness(1.12)!important}
+
+/* ---------- ish maydonlari qatori (Maket / Modellash / ...) ---------- */
+#ws{
+ background:linear-gradient(180deg,rgba(14,27,45,0.78) 0%,rgba(19,35,58,0.66) 100%)!important;
+ backdrop-filter:blur(14px) saturate(135%);
+ -webkit-backdrop-filter:blur(14px) saturate(135%);
+ border-bottom:1px solid var(--wn-border)!important;
+ box-shadow:0 4px 16px rgba(4,10,20,0.25);
+ position:relative;
+ z-index:34;
+}
+#ws button{
+ color:#b8cde4!important;
+ text-shadow:0 1px 2px rgba(0,0,0,0.35);
+}
+#ws button:hover{
+ background:rgba(130,190,255,0.14)!important;
+ color:#fff!important;
+}
+#ws button.on{
+ background:rgba(82,158,248,0.22)!important;
+ color:#ffffff!important;
+ box-shadow:inset 0 -2px 0 #70beff,0 0 14px rgba(84,164,255,0.2)!important;
+}
+
+/* ---------- chap asboblar paneli ---------- */
+#lt{
+ background:linear-gradient(180deg,rgba(20,36,58,0.74) 0%,rgba(14,25,42,0.72) 100%)!important;
+ backdrop-filter:blur(16px) saturate(135%);
+ -webkit-backdrop-filter:blur(16px) saturate(135%);
+ border-right:1px solid var(--wn-border)!important;
+ box-shadow:inset -1px 0 0 rgba(220,242,255,0.1),4px 0 18px rgba(4,10,20,0.32);
+ position:relative;
+ z-index:12;
+}
+#lt button{
+ color:#d7e7f9!important;
+ background:transparent;
+ border:1px solid transparent;
+}
+#lt button:hover{
+ background:rgba(128,188,255,0.18)!important;
+ border-color:rgba(190,226,255,0.22);
+ color:#fff!important;
+}
+#lt button.on{
+ background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;
+ color:#f8fcff!important;
+ border:1px solid rgba(210,236,255,0.52)!important;
+ box-shadow:0 4px 16px rgba(72,152,245,0.45),inset 0 1px 0 rgba(255,255,255,0.38)!important;
+}
+#lt .ts{background:rgba(176,216,255,0.2)!important}
+
+/* ---------- 3D ko'rinish oynasi ---------- */
+#vp{
+ background:radial-gradient(ellipse at 50% 42%,#324b6e 0%,#1d314d 58%,#0f1c30 100%)!important;
+ position:relative;
+}
+#vhd{
+ background:linear-gradient(180deg,rgba(20,37,60,0.74) 0%,rgba(15,28,46,0.62) 100%)!important;
+ backdrop-filter:blur(14px) saturate(140%);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);
+ border-bottom:1px solid rgba(190,226,255,0.26)!important;
+ box-shadow:inset 0 1px 0 rgba(240,248,255,0.34),0 6px 20px rgba(4,10,20,0.3);
+ z-index:16;
+}
+#modesel{
+ background:rgba(20,38,62,0.72)!important;
+ border:1px solid rgba(188,224,255,0.28)!important;
+ color:#f0f7ff!important;
+}
+#modesel:hover{border-color:rgba(218,242,255,0.48)!important}
+#modesel option{background:#12233b;color:#eef6ff}
+#vh>*{
+ background:rgba(24,44,70,0.56)!important;
+ border:1px solid rgba(182,220,255,0.18)!important;
+ color:#e4effc!important;
+}
+#vh>*:hover{
+ background:rgba(92,158,232,0.28)!important;
+ border-color:rgba(210,236,255,0.36)!important;
+ color:#fff!important;
+}
+#vh button.on{
+ background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;
+ border-color:rgba(215,240,255,0.5)!important;
+ color:#f8fcff!important;
+ box-shadow:0 2px 12px rgba(72,152,245,0.4)!important;
+}
+#vlb{
+ background:rgba(15,29,48,0.68)!important;
+ backdrop-filter:blur(12px) saturate(135%);
+ -webkit-backdrop-filter:blur(12px) saturate(135%);
+ border:1px solid rgba(190,226,255,0.26)!important;
+ color:#edf5ff!important;
+ box-shadow:0 6px 18px rgba(4,10,20,0.35),inset 0 1px 0 rgba(235,247,255,0.24);
+ text-shadow:0 1px 2px rgba(0,0,0,0.4);
+ z-index:15;
+}
+.gzb button{
+ background:rgba(16,31,52,0.72)!important;
+ border:1px solid rgba(190,226,255,0.28)!important;
+ color:#eaf3ff!important;
+ box-shadow:0 4px 14px rgba(3,9,18,0.4),inset 0 1px 0 rgba(235,247,255,0.25)!important;
+}
+.gzb button:hover{
+ background:rgba(66,128,204,0.55)!important;
+ border-color:rgba(220,242,255,0.52)!important;
+}
+#hint .hcard{
+ background:rgba(14,28,48,0.66)!important;
+ backdrop-filter:blur(14px) saturate(140%);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);
+ border:1px solid rgba(200,232,255,0.32)!important;
+ box-shadow:0 12px 32px rgba(3,10,20,0.45),inset 0 1px 0 rgba(242,249,255,0.32)!important;
+}
+#hint .hic{color:#ffd27d!important;filter:drop-shadow(0 0 6px rgba(255,204,102,0.5))}
+#hint b{color:#f4f9ff!important}
+#hint p{color:#b9d0e8!important}
+
+/* ---------- avtomobil nomi yorlig'i ---------- */
+.uzv-tag .uzv-t1{
+ color:#f5faff!important;
+ text-shadow:0 1px 6px rgba(4,12,24,0.85),0 0 12px rgba(100,175,255,0.35)!important;
+}
+.uzv-tag .uzv-t2{
+ color:#c3d8ee!important;
+ text-shadow:0 1px 4px rgba(4,12,24,0.85)!important;
+}
+
+/* ---------- o'ng panel (Obyektlar / Xossalar) ---------- */
+aside{
+ background:linear-gradient(180deg,rgba(20,36,58,0.74) 0%,rgba(14,26,44,0.72) 100%)!important;
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ border-left:1px solid var(--wn-border)!important;
+ box-shadow:inset 1px 0 0 rgba(230,245,255,0.14),-6px 0 24px rgba(4,10,20,0.36);
+ position:relative;
+ z-index:12;
+}
+.ph{
+ background:linear-gradient(180deg,rgba(32,56,88,0.72) 0%,rgba(18,34,56,0.68) 100%)!important;
+ color:#e4effc!important;
+ border-bottom:1px solid var(--wn-border)!important;
+ box-shadow:inset 0 1px 0 rgba(235,247,255,0.32);
+ text-shadow:0 1px 2px rgba(0,0,0,0.35);
+}
+#ol{border-bottom:1px solid var(--wn-border)!important}
+#list{background:rgba(9,18,31,0.44)!important}
+#list>button,#list>button:nth-child(odd){
+ background:transparent!important;
+ color:#e2eeff!important;
+ border-bottom:1px solid rgba(185,220,255,0.08)!important;
+}
+#list>button:hover{background:rgba(120,182,250,0.16)!important}
+#list>button.on{
+ background:rgba(70,148,240,0.28)!important;
+ color:#ffffff!important;
+ box-shadow:inset 3px 0 0 #70beff!important;
+}
+#list>button.on .ico{color:#7cc2ff!important}
+#ol .ph .olb{color:#bdd4ed!important}
+#ol .ph .olb:hover{background:rgba(125,186,255,0.2)!important;color:#fff!important}
+#ptabs{
+ background:rgba(12,24,40,0.62)!important;
+ border-right:1px solid var(--wn-border)!important;
+}
+#ptabs button{color:#b9d0e8!important}
+#ptabs button:hover{background:rgba(128,188,255,0.18)!important;color:#fff!important}
+#ptabs button.on{
+ background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;
+ color:#f8fcff!important;
+ box-shadow:0 2px 12px rgba(72,152,245,0.42),inset 0 1px 0 rgba(255,255,255,0.34)!important;
+}
+#noprop{color:#b9d0e8!important;text-shadow:0 1px 2px rgba(0,0,0,0.35)}
+details.pn{border-bottom:1px solid var(--wn-border)!important}
+details.pn>summary{
+ background:rgba(24,44,70,0.58)!important;
+ color:#edf5ff!important;
+}
+.nmr .ico{color:#7cc2ff!important}
+#prop input[type=text],#xf input,#dec,#cf,#sf,#ef,#rq,#gxb input,#txq{
+ background:rgba(8,16,28,0.58)!important;
+ border:1px solid rgba(175,216,255,0.22)!important;
+ color:#f0f6ff!important;
+}
+#prop input[type=text]:focus,#xf input:focus,#dec:focus,#cf:focus,#sf:focus,#ef:focus,#rq:focus,#gxb input:focus,#txq:focus{
+ border-color:#6cb8ff!important;
+ box-shadow:0 0 0 2px rgba(92,168,255,0.2);
+}
+input[type=range],input[type=checkbox]{accent-color:#54a4ff!important}
+.sg>summary{background:rgba(24,44,70,0.68)!important;color:#9ed0ff!important}
+
+/* ---------- pastki kamera boshqaruv paneli (.uzv-dock) ---------- */
+.uzv-dock .uzv-zen{
+ background:rgba(16,32,54,0.72)!important;
+ backdrop-filter:blur(14px) saturate(140%);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);
+ border:1px solid rgba(196,230,255,0.32)!important;
+ border-bottom-color:rgba(196,230,255,0.16)!important;
+ color:#dceafa!important;
+ box-shadow:inset 0 1px 0 rgba(242,249,255,0.45),0 6px 18px rgba(4,10,20,0.32)!important;
+}
+.uzv-dock .uzv-zen:hover{
+ color:#fff!important;
+ background:rgba(28,52,86,0.82)!important;
+}
+.uzv-dock .uzv-zen .uzv-ic{color:#ffd27d!important}
+.uzv-bar{
+ background:linear-gradient(180deg,rgba(26,47,76,0.76) 0%,rgba(14,27,46,0.74) 100%)!important;
+ backdrop-filter:blur(16px) saturate(145%);
+ -webkit-backdrop-filter:blur(16px) saturate(145%);
+ border:1px solid rgba(198,232,255,0.34)!important;
+ box-shadow:
+  0 18px 40px rgba(3,10,22,0.52),
+  inset 0 1.5px 0 rgba(242,250,255,0.52),
+  0 0 24px rgba(90,158,235,0.18)!important;
+ position:relative;
+}
+.uzv-bar::before{
+ content:"";
+ position:absolute;
+ left:10px;right:10px;top:-2px;height:3px;
+ border-radius:999px;
+ pointer-events:none;
+ background:linear-gradient(90deg,
+  transparent 0%,rgba(242,250,255,0.85) 14%,rgba(220,238,255,0.6) 35%,
+  rgba(246,251,255,0.92) 55%,rgba(225,242,255,0.62) 78%,transparent 100%);
+ opacity:0.88;
+}
+@media (min-width:640px){
+ .uzv-grp{border-inline-end-color:rgba(190,226,255,0.2)!important}
+}
+.uzv-dock .uzv-b{
+ background:rgba(28,50,80,0.54)!important;
+ border:1px solid rgba(182,220,255,0.14)!important;
+ color:#e4effc!important;
+}
+.uzv-dock .uzv-b:hover{
+ background:rgba(82,150,228,0.35)!important;
+ border-color:rgba(210,236,255,0.38)!important;
+ color:#fff!important;
+}
+.uzv-dock .uzv-cam:hover{
+ background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;
+ color:#ffffff!important;
+}
+.uzv-dock .uzv-b.on,.uzv-dock .uzv-b.on:hover{
+ background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;
+ border-color:rgba(220,242,255,0.5)!important;
+ color:#ffffff!important;
+ box-shadow:0 0 12px rgba(84,164,255,0.4)!important;
+}
+.uzv-dock .uzv-shot{
+ background:linear-gradient(180deg,#64b4ff 0%,#2a73cc 100%)!important;
+ border:1px solid rgba(220,242,255,0.58)!important;
+ color:#f8fcff!important;
+ box-shadow:
+  0 4px 16px rgba(68,154,255,0.5),
+  inset 0 1px 0 rgba(255,255,255,0.48)!important;
+ text-shadow:0 1px 2px rgba(10,30,65,0.45);
+ padding:5px 12px!important;
+}
+.uzv-dock .uzv-shot:hover{
+ background:linear-gradient(180deg,#7ec3ff 0%,#3a84dc 100%)!important;
+ box-shadow:0 6px 22px rgba(96,174,255,0.65),inset 0 1px 0 rgba(255,255,255,0.6)!important;
+}
+
+/* ---------- pastki holat qatori va vaqt chizig'i ---------- */
+#tlb{
+ background:rgba(16,29,48,0.74)!important;
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+ border-top:1px solid var(--wn-border)!important;
+}
+footer{
+ background:linear-gradient(180deg,rgba(14,27,45,0.82) 0%,rgba(11,21,36,0.88) 100%)!important;
+ backdrop-filter:blur(14px) saturate(135%);
+ -webkit-backdrop-filter:blur(14px) saturate(135%);
+ border-top:1px solid rgba(190,226,255,0.22)!important;
+ box-shadow:inset 0 1px 0 rgba(235,247,255,0.22);
+ color:#b0c7e0!important;
+ z-index:20;
+ position:relative;
+}
+#chips span{color:#b0c7e0!important}
+#chips span b{color:#f4f9ff!important}
+#st{color:#c2d7ec!important}
+
+/* ---------- dialoglar, toast va AI paneli ---------- */
+#sp,#ab,#rp,#gpk,#hqd,#aipanel{
+ background:rgba(15,28,46,0.9)!important;
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ border:1px solid rgba(192,228,255,0.28)!important;
+ box-shadow:0 24px 64px rgba(2,8,18,0.75),inset 0 1px 0 rgba(238,248,255,0.3)!important;
+}
+#toast{
+ background:rgba(15,30,50,0.9)!important;
+ border:1px solid rgba(190,228,255,0.34)!important;
+ color:#f2f8ff!important;
+}
+.ai-hd,.ai-tabs,.ai-fm{background:rgba(19,35,58,0.76)!important}
+.ai-log{background:rgba(9,18,31,0.58)!important}
+.ai-msg.user{background:rgba(70,148,240,0.28)!important;border-color:rgba(140,200,255,0.42)!important}
+.ai-msg.ai{background:rgba(28,48,76,0.68)!important;border-color:rgba(182,220,255,0.2)!important}
+.ai-badges span{background:rgba(82,158,248,0.22)!important;border-color:rgba(145,205,255,0.4)!important;color:#9ed0ff!important}
+.ai-tabs button.on{background:linear-gradient(180deg,#5daeff 0%,#2b6ec2 100%)!important;color:#fff!important}
+
+/* ---------- Yangi yil chiroqlari va sumalak dekoratsiyasi ---------- */
+.wn-lights{
+ position:fixed;
+ top:0;left:0;right:0;
+ height:62px;
+ pointer-events:none;
+ z-index:36;
+ overflow:hidden;
+}
+.wn-lights svg{width:100%;height:100%;display:block}
+.wn-bulb{
+ transform-origin:center;
+ animation:wnTwinkle var(--d,3.2s) ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes wnTwinkle{
+ 0%{opacity:0.72}
+ 50%{opacity:1}
+ 100%{opacity:0.84}
+}
+
+.wn-icicles{
+ position:absolute;
+ left:0;right:0;top:39px;
+ height:34px;
+ pointer-events:none;
+ z-index:15;
+ overflow:hidden;
+}
+.wn-icicles svg{width:100%;height:100%;display:block}
+
+/* Chap va o'ng panel tepasida nozik qor qoplamasi */
+.wn-snowcap{
+ position:absolute;
+ top:0;left:0;right:0;
+ height:5px;
+ pointer-events:none;
+ z-index:4;
+ background:linear-gradient(90deg,
+  rgba(242,249,255,0.88) 0%,rgba(220,238,255,0.58) 28%,
+  rgba(248,252,255,0.92) 56%,rgba(218,236,255,0.52) 82%,
+  rgba(242,249,255,0.82) 100%);
+ border-radius:0 0 8px 8px;
+ opacity:0.72;
+}
+body.drawer aside .wn-snowcap{border-radius:10px 0 0 0}
+
+/* Kichik ekranlarda bezaklar xalaqit bermasin */
+@media(max-width:600px){
+ .wn-lights{height:48px}
+ .wn-icicles{height:22px;top:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ .wn-bulb{animation:none}
+}
+
+/* ---------- Qishgi ovoz / musiqa tugmasi ---------- */
+#wn-snd{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:32px;height:32px;padding:0;border-radius:8px;
+ background:rgba(24,43,69,0.62)!important;
+ border:1px solid rgba(185,222,255,0.26)!important;
+ color:#e4effc!important;
+ cursor:pointer;flex:none;margin-inline-end:2px;
+}
+#wn-snd:hover{
+ background:rgba(70,132,208,0.34)!important;
+ border-color:rgba(220,242,255,0.48)!important;
+ color:#fff!important;
+}
+#wn-snd.on{
+ color:#ffe29a!important;
+ border-color:rgba(255,214,132,0.45)!important;
+ box-shadow:0 0 10px rgba(255,204,102,0.28);
+}
+#wn-snd svg.ic{width:15px;height:15px;stroke-width:1.8}
+body.compact #wn-snd{width:28px;height:28px}
+
+/* ---------- Dastur ochilishidagi silliq yig'ilish animatsiyasi ---------- */
+body.wn-boot #app header{opacity:0;transform:translateY(-22px)}
+body.wn-boot #app #ws{opacity:0;transform:translateY(-14px)}
+body.wn-boot #app #lt{opacity:0;transform:translateX(-28px)}
+body.wn-boot #app aside{opacity:0;transform:translateX(32px)}
+body.wn-boot #app #vhd{opacity:0;transform:translateY(-16px)}
+body.wn-boot #app #vlb{opacity:0;transform:translateY(-10px)}
+body.wn-boot #app #gz{opacity:0;transform:scale(0.86)}
+body.wn-boot #app #uzvDock{opacity:0;transform:translateY(26px)}
+body.wn-boot #app footer{opacity:0;transform:translateY(16px)}
+body.wn-boot .wn-lights{opacity:0;transform:translateY(-18px)}
+body.wn-boot .wn-icicles{opacity:0;transform:scaleY(0.15);transform-origin:top}
+
+body.wn-assemble #app header,
+body.wn-assemble #app #ws,
+body.wn-assemble #app #lt,
+body.wn-assemble #app aside,
+body.wn-assemble #app #vhd,
+body.wn-assemble #app #vlb,
+body.wn-assemble #app #gz,
+body.wn-assemble #app #uzvDock,
+body.wn-assemble #app footer,
+body.wn-assemble .wn-lights,
+body.wn-assemble .wn-icicles{
+ transition:opacity 0.68s cubic-bezier(0.16,1,0.3,1),transform 0.78s cubic-bezier(0.16,1,0.3,1)!important;
+}
+body.wn-assemble #app header{transition-delay:0.06s!important}
+body.wn-assemble .wn-lights{transition-delay:0.18s!important}
+body.wn-assemble #app #ws{transition-delay:0.16s!important}
+body.wn-assemble #app #lt{transition-delay:0.24s!important}
+body.wn-assemble #app aside{transition-delay:0.28s!important}
+body.wn-assemble #app #vhd{transition-delay:0.32s!important}
+body.wn-assemble .wn-icicles{transition-delay:0.42s!important}
+body.wn-assemble #app #vlb{transition-delay:0.44s!important}
+body.wn-assemble #app #gz{transition-delay:0.48s!important}
+body.wn-assemble #app #uzvDock{transition-delay:0.52s!important}
+body.wn-assemble #app footer{transition-delay:0.60s!important}
+
+/* ---------- UI qor yog'ishi kanvasi ---------- */
+#wn-snow-canvas{
+ position:fixed;
+ inset:0;
+ width:100%;height:100%;
+ pointer-events:none;
+ z-index:48;
+}
+body.game #wn-snow-canvas{display:none!important}
+
+/* ---------- Panel ustida to'planuvchi qor qatlami va mini qor tozalagich mashina ---------- */
+.wn-lane{
+ position:absolute;
+ left:0;right:0;top:-16px;height:20px;
+ pointer-events:none;
+ z-index:26;
+ overflow:visible;
+}
+.wn-lane-ol{
+ top:-14px;height:18px;
+}
+#ol{position:relative}
+.wn-drift{
+ position:absolute;
+ left:6px;right:6px;bottom:2px;height:0px;
+ border-radius:999px 999px 3px 3px;
+ background:linear-gradient(180deg,rgba(252,254,255,0.98) 0%,rgba(226,240,255,0.94) 60%,rgba(188,216,244,0.88) 100%);
+ box-shadow:0 1px 4px rgba(10,24,46,0.35),inset 0 1px 2px rgba(255,255,255,0.95);
+ transition:height 0.45s ease,clip-path 0.08s linear;
+}
+.wn-plow{
+ position:absolute;
+ bottom:1px;
+ width:34px;height:16px;
+ pointer-events:none;
+ will-change:transform;
+ filter:drop-shadow(0 2px 3px rgba(4,12,26,0.55));
+}
+.wn-plow svg{width:100%;height:100%;display:block;overflow:visible}
+.wn-plow-beacon{
+ animation:wnBeacon 0.55s ease-in-out infinite alternate;
+ transform-origin:center;
+}
+@keyframes wnBeacon{
+ 0%{opacity:0.4}
+ 100%{opacity:1}
+}
+.wn-plow.dir-l svg{transform:scaleX(-1)}
+
+/* ---------- Yig'ilgan qorning pastga tushish animatsiyasi ---------- */
+.wn-fall-chip{
+ position:fixed;
+ width:7px;height:7px;
+ border-radius:50%;
+ pointer-events:none;
+ z-index:52;
+ background:radial-gradient(circle at 35% 35%,#ffffff 0%,#e2f0ff 65%,rgba(195,222,250,0.2) 100%);
+ box-shadow:0 0 5px rgba(220,240,255,0.65);
+ will-change:transform,opacity;
+}
+
+/* Yashirish (Zen) rejimida ham bezaklar chiroyli qolsin */
+body.uzv-zen .wn-lights,
+body.uzv-zen .wn-icicles,
+body.uzv-zen .wn-lane-ol{display:none!important}
+

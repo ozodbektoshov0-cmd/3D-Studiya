@@ -41,7 +41,8 @@ $('#ex').onclick=()=>{
  if(/^(gta-car|gta5-car|gta-obj|col|ide|ipl)$/.test($('#fmt').value)&&!window._gp)return gtaAsk($('#fmt').value).then(v=>{if(v){window._gp=v;try{$('#ex').click()}finally{window._gp=null}}});
  const P=window._gp||null;
  if(window.xrayPause)xrayPause();const fmt=$('#fmt').value,r0=root.rotation.x,D=/^(dff|yft|ydr)$/.test(fmt)||/^gta/.test(fmt);tc.detach();const dm=meshes().filter(m=>m.userData.dummy&&!D);dm.forEach(m=>m.visible=false);
- let hid=[];if($('#onlysel')&&$('#onlysel').checked){const ps=new Set(pick());hid=meshes().filter(m=>m.visible&&!ps.has(m)&&!(m.userData.dummy&&D));hid.forEach(m=>m.visible=false)}
+ let snowExp=null;if($('#exsnow')&&$('#exsnow').checked&&window.WINTER_SNOW&&window.WINTER_SNOW.prepareExport)try{snowExp=window.WINTER_SNOW.prepareExport(root)}catch(e){console.warn(e)}
+ let hid=[];if($('#onlysel')&&$('#onlysel').checked){const ps=new Set(pick());hid=meshes().filter(m=>m.visible&&!ps.has(m)&&!(m.userData.dummy&&D)&&!(snowExp&&snowExp.has(m)));hid.forEach(m=>m.visible=false)}
  let hqRes=null;
  if(((P&&P.hq)||($('#hqexp')&&$('#hqexp').checked))&&window.HQUpgrade){
   const hqTargets=meshes().filter(m=>m.visible&&!m.userData.dummy);
@@ -49,7 +50,7 @@ $('#ex').onclick=()=>{
  }
  if(D)try{ensureTexNames()}catch(e){}
  root.rotation.x=$('#zup').checked&&!D&&fmt!='skp'&&fmt!='z3d'&&fmt!='3ds'&&fmt!='col'&&fmt!='ide'&&fmt!='ipl'?Math.PI/2:0;root.updateMatrixWorld(true);
- let flat=null;const finish=()=>{if(flat){try{flat.restore()}catch(e){}flat=null}if(hqRes)try{hqRes.restore()}catch(e){}if(window.xrayResume)xrayResume();hid.forEach(m=>m.visible=true);dm.forEach(m=>m.visible=true);root.rotation.x=r0;root.updateMatrixWorld(true);if(sel)tc.attach(sel)};
+ let flat=null;const finish=()=>{if(flat){try{flat.restore()}catch(e){}flat=null}if(snowExp){try{snowExp.cleanup()}catch(e){}snowExp=null}if(hqRes)try{hqRes.restore()}catch(e){}if(window.xrayResume)xrayResume();hid.forEach(m=>m.visible=true);dm.forEach(m=>m.visible=true);root.rotation.x=r0;root.updateMatrixWorld(true);if(sel)tc.attach(sel)};
  const done=(d,mime)=>{const ytxAlso=fmt=='yft'&&$('#ytalso')&&$('#ytalso').checked;
   const xtraInfo=fmt=='dff'?dffOut.info:fmt=='yft'?(window.yftOut?yftOut.info:null):fmt=='skp'?skpOut.info:fmt=='z3d'?z3dOut.info:null;
   saveBlob(new Blob([d],{type:/^(text\/|application\/xml)/.test(mime||'')?'application/octet-stream':mime}),(done.fn||name)+'.'+(done.ext||fmt));
